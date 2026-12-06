@@ -23,7 +23,7 @@
       "name": "Samsung One UI",
       "tag": "CBDT",
       "description": "Samsung One UI 7/8 emoji style for AOSP and other ROMs.",
-      "size": "~16 MB",
+      "size": "18.5 MB",
       "url": "https://raw.githubusercontent.com/AloozChips/OneUIEmojiPack/main/system/fonts/NotoColorEmoji.ttf"
     },
     {
@@ -31,7 +31,7 @@
       "name": "Twemoji (Twitter / X)",
       "tag": "Flat / CBDT",
       "description": "Clean flat Twemoji build packaged in Android CBDT format.",
-      "size": "~9 MB",
+      "size": "3.7 MB",
       "url": "https://raw.githubusercontent.com/Magisk-Modules-Alt-Repo/ttf-twemoji/main/system/fonts/NotoColorEmoji.ttf"
     },
     {
@@ -55,7 +55,7 @@
       "name": "Blobmoji",
       "tag": "Classic",
       "description": "Android 7 blob emojis extended to modern Unicode releases.",
-      "size": "~12 MB",
+      "size": "12.3 MB",
       "url": "https://github.com/C1710/blobmoji/releases/download/v15.0/Blobmoji.ttf"
     },
     {
@@ -63,7 +63,7 @@
       "name": "OpenMoji",
       "tag": "Outlined",
       "description": "Open-source hand-drawn color emojis with bold outlines.",
-      "size": "~10 MB",
+      "size": "6.5 MB",
       "url": "https://github.com/hfg-gmuend/openmoji/raw/master/font/OpenMoji-color-cbdt/OpenMoji-color-cbdt.ttf"
     },
     {
@@ -71,7 +71,7 @@
       "name": "Tossface",
       "tag": "Minimal",
       "description": "Minimal geometric emoji typeface designed by Toss.",
-      "size": "~4 MB",
+      "size": "12.1 MB",
       "url": "https://github.com/toss/tossface/releases/latest/download/TossFaceFontMac.ttf"
     }
   ]

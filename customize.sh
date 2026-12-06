@@ -39,7 +39,8 @@ for f in SamsungColorEmoji.ttf ColorUniEmoji.ttf MiuiColorEmoji.ttf VivoColorEmo
   fi
 done
 
-cat << CFG > "$DATA_DIR/config.env"
+if [ ! -f "$DATA_DIR/config.env" ]; then
+  cat << CFG > "$DATA_DIR/config.env"
 ACTIVE_PACK='stock'
 ACTIVE_PACK_NAME='System Stock'
 ACTIVE_METHOD='$REC_METHOD'
@@ -47,13 +48,25 @@ GMS_BLOCK='0'
 PENDING_REBOOT='0'
 SAFE_MODE='0'
 CFG
+fi
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/bin/emojihub.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
 set_perm "$MODPATH/post-fs-data.sh" 0 0 0755
+set_perm "$MODPATH/post-mount.sh" 0 0 0755
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755
+
+# Preserve previously applied emoji pack across module updates
+ACTIVE_PACK="stock"
+ACTIVE_PACK_NAME="System Stock"
+ACTIVE_METHOD="$REC_METHOD"
+. "$DATA_DIR/config.env" 2>/dev/null
+if [ "$ACTIVE_PACK" != "stock" ] && [ -f "$DATA_DIR/packs/$ACTIVE_PACK.ttf" ]; then
+  ui_print "- Restoring active pack: $ACTIVE_PACK_NAME ($ACTIVE_METHOD)"
+  sh "$MODPATH/bin/emojihub.sh" apply "$ACTIVE_PACK" "$ACTIVE_METHOD" "$ACTIVE_PACK_NAME" >/dev/null 2>&1
+fi
 
 ui_print "- Recommended method: $REC_METHOD"
 ui_print "- Tap Action in Magisk, KernelSU, or APatch after reboot."

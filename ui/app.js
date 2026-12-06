@@ -60,6 +60,9 @@
       downloadBtn: "Download",
       deleteBtn: "Delete",
       workingBtn: "Working...",
+      connectingLabel: "Connecting...",
+      downloadingLabel: "Downloading",
+      cancelledToast: "Download cancelled",
       activeTag: "Active",
       savedPrefix: "Saved",
       noneLabel: "None",
@@ -79,7 +82,7 @@
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Patches both font_fallback.xml and fonts.xml, then mounts the pack alongside NotoColorEmoji.ttf. Built for Android 15, 16, and 17.",
+          body: "Replaces NotoColorEmoji.ttf directly for Android 15–17 font_fallback.xml and clears /data/fonts overrides, with automatic bind-mount fallback if no KernelSU metamodule is installed.",
           note: "Default choice for AOSP and Pixel ROMs on Android 15+."
         },
         spoof: {
@@ -91,13 +94,13 @@
         prepend: {
           name: "Safe Prepend",
           short: "Fallback to stock glyphs",
-          body: "Keeps stock NotoColorEmoji.ttf untouched and puts the selected pack ahead of it in XML order. Missing glyphs fall back to stock instead of blank boxes.",
+          body: "Keeps stock NotoColorEmoji.ttf untouched and puts the selected pack ahead of it in XML order. Requires Magisk or a KernelSU metamodule.",
           note: "Useful for older or stylized sets like Blobmoji and OpenMoji."
         },
         oem_deep: {
           name: "OEM Deep",
           short: "One UI, HyperOS, ColorOS",
-          body: "Maps OEM emoji files (SamsungColorEmoji, ColorUniEmoji, MiuiColorEmoji, etc.) across /system and /product, rewrites XML entries, and blocks GMS dynamic overrides.",
+          body: "Maps OEM emoji files (SamsungColorEmoji, ColorUniEmoji, MiuiColorEmoji, etc.) across /system and /product and blocks GMS dynamic overrides.",
           note: "Use on stock OEM skins where standard NotoColorEmoji replacement gets ignored."
         }
       }
@@ -160,6 +163,9 @@
       downloadBtn: "İndir",
       deleteBtn: "Sil",
       workingBtn: "İşleniyor...",
+      connectingLabel: "Bağlanıyor...",
+      downloadingLabel: "İndiriliyor",
+      cancelledToast: "İndirme iptal edildi",
       activeTag: "Aktif",
       savedPrefix: "Kayıtlı",
       noneLabel: "Yok",
@@ -179,7 +185,7 @@
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Hem font_fallback.xml hem fonts.xml dosyalarını yamalar ve paketi NotoColorEmoji.ttf ile birlikte bağlar. Android 15, 16 ve 17 içindir.",
+          body: "Android 15–17 font_fallback.xml için NotoColorEmoji.ttf üzerine yazar, /data/fonts çakışmalarını temizler ve KernelSU metamodülü yoksa otomatik bind-mount ile bağlar.",
           note: "Android 15+ AOSP / Pixel ROM'lar için varsayılan seçenek."
         },
         spoof: {
@@ -191,7 +197,7 @@
         prepend: {
           name: "Safe Prepend",
           short: "Eksik emojide stok yedeği",
-          body: "Stok NotoColorEmoji.ttf dosyasını korur, seçtiğin paketi XML'de en üste koyar. Pakette olmayan yeni emojilerde kare yerine stok emoji çıkar.",
+          body: "Stok NotoColorEmoji.ttf dosyasını korur, seçtiğin paketi XML'de en üste koyar. Magisk veya KernelSU metamodülü gerektirir.",
           note: "Blobmoji ve OpenMoji gibi stilize veya eski paketler için uygundur."
         },
         oem_deep: {
@@ -260,6 +266,9 @@
       downloadBtn: "Скачать",
       deleteBtn: "Удалить",
       workingBtn: "Загрузка...",
+      connectingLabel: "Подключение...",
+      downloadingLabel: "Загрузка",
+      cancelledToast: "Загрузка отменена",
       activeTag: "Активен",
       savedPrefix: "Сохранён",
       noneLabel: "Нет",
@@ -279,7 +288,7 @@
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Патчит font_fallback.xml и fonts.xml, монтируя пакет вместе с NotoColorEmoji.ttf. Для Android 15, 16 и 17.",
+          body: "Заменяет NotoColorEmoji.ttf для font_fallback.xml, очищает /data/fonts и использует bind-mount при отсутствии метамодуля KernelSU.",
           note: "Оптимальный выбор для AOSP / Pixel на Android 15+."
         },
         spoof: {
@@ -291,7 +300,7 @@
         prepend: {
           name: "Safe Prepend",
           short: "Резерв стоковых глифов",
-          body: "Оставляет стоковый NotoColorEmoji.ttf и ставит выбранный пакет выше в XML. Отсутствующие глифы берутся из стока.",
+          body: "Оставляет стоковый NotoColorEmoji.ttf и ставит выбранный пакет выше в XML. Требуется Magisk или метамодуль KernelSU.",
           note: "Хорошо подходит для Blobmoji и OpenMoji."
         },
         oem_deep: {
@@ -324,6 +333,7 @@
       gms_block: false,
       pending_reboot: false,
       safe_mode: false,
+      mounted: false,
       has_font_fallback: true,
       oem_fonts: [],
       installed_packs: []
@@ -332,13 +342,22 @@
     localDownloads: [],
     activeTab: "catalog",
     pendingMethodId: null,
-    busyPackId: null
+    busyPackId: null,
+    dl: {
+      active: false,
+      packId: null,
+      packName: "",
+      percent: 0,
+      downloaded: 0,
+      total: 0
+    }
   };
 
   if (!I18N[state.lang]) state.lang = "en";
 
   let cbSeq = 0;
   let toastTimer = null;
+  let pollTimer = null;
 
   function t(key, vars = {}) {
     const dict = I18N[state.lang] || I18N.en;
@@ -367,7 +386,7 @@
   }
 
   function formatBytes(bytes) {
-    if (!bytes) return "";
+    if (!bytes) return "0 KB";
     const mb = bytes / (1024 * 1024);
     return mb >= 1 ? mb.toFixed(1) + " MB" : Math.round(bytes / 1024) + " KB";
   }
@@ -655,6 +674,80 @@
     return (state.status.installed_packs || []).find(p => p.id === packId);
   }
 
+  function updateDownloadDOM() {
+    const pctEl = document.getElementById("activeDlPct");
+    const bytesEl = document.getElementById("activeDlBytes");
+    const fillEl = document.getElementById("activeDlFill");
+    if (!pctEl || !bytesEl || !fillEl) return;
+
+    const { downloaded, total, percent } = state.dl;
+    if (total > 0) {
+      pctEl.textContent = `${t("downloadingLabel")} ${percent}%`;
+      bytesEl.textContent = `${formatBytes(downloaded)} / ${formatBytes(total)}`;
+      fillEl.classList.remove("indeterminate");
+      fillEl.style.width = `${percent}%`;
+    } else if (downloaded > 0) {
+      pctEl.textContent = `${t("downloadingLabel")}...`;
+      bytesEl.textContent = formatBytes(downloaded);
+      fillEl.classList.add("indeterminate");
+      fillEl.style.width = "";
+    } else {
+      pctEl.textContent = t("connectingLabel");
+      bytesEl.textContent = "";
+      fillEl.classList.add("indeterminate");
+      fillEl.style.width = "";
+    }
+  }
+
+  function stopDownloadPoll() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function startDownloadPoll() {
+    stopDownloadPoll();
+    pollTimer = setInterval(async () => {
+      if (!state.dl.active) {
+        stopDownloadPoll();
+        return;
+      }
+      try {
+        const res = await runTool(["download_progress"]);
+        if (res.errno !== 0 || !res.stdout.trim()) return;
+        const p = JSON.parse(res.stdout.trim());
+
+        if (p.state === "downloading") {
+          state.dl.downloaded = Number(p.downloaded || 0);
+          state.dl.total = Number(p.total || 0);
+          state.dl.percent = Number(p.percent || 0);
+          updateDownloadDOM();
+        } else if (p.state === "done") {
+          const name = state.dl.packName || p.pack;
+          stopDownloadPoll();
+          state.dl.active = false;
+          state.dl.packId = null;
+          showToast(t("toastReadyApply", { name }));
+          await refreshStatus();
+        } else if (p.state === "error") {
+          stopDownloadPoll();
+          state.dl.active = false;
+          state.dl.packId = null;
+          showToast(p.error || "Download failed");
+          renderPacks();
+        } else {
+          stopDownloadPoll();
+          state.dl.active = false;
+          state.dl.packId = null;
+          renderPacks();
+        }
+      } catch (err) {
+        // retry on next tick
+      }
+    }, 350);
+  }
+
   function renderPacks() {
     const list = document.getElementById("packList");
     list.innerHTML = "";
@@ -721,7 +814,9 @@
     items.forEach(pack => {
       const installed = isInstalled(pack.id);
       const isActive = state.status.active_pack === pack.id;
+      const isDownloadingThis = state.dl.active && state.dl.packId === pack.id;
       const isBusy = state.busyPackId === pack.id;
+      const anyBusy = state.dl.active || Boolean(state.busyPackId);
 
       const card = document.createElement("div");
       card.className = "pack-item" + (isActive ? " is-active" : "");
@@ -734,15 +829,40 @@
         </div>
       `;
 
-      let buttonsHtml = "";
-      if (isBusy) {
-        buttonsHtml = `<button class="btn" disabled>${t("workingBtn")}</button>`;
-      } else if (!installed) {
-        buttonsHtml = `<button class="btn btn-primary" data-act="download">${t("downloadBtn")}</button>`;
+      let footerHtml = "";
+      if (isDownloadingThis) {
+        footerHtml = `
+          <div class="dl-progress-wrap">
+            <div class="dl-progress-head">
+              <span class="dl-pct" id="activeDlPct">${t("connectingLabel")}</span>
+              <span class="dl-bytes" id="activeDlBytes"></span>
+            </div>
+            <div class="dl-track">
+              <div class="dl-fill indeterminate" id="activeDlFill"></div>
+            </div>
+            <div class="pack-foot" style="margin-top:2px">
+              <span class="pack-size">${pack.size}</span>
+              <button class="btn btn-danger" data-act="cancel">${t("cancelBtn")}</button>
+            </div>
+          </div>
+        `;
       } else {
-        buttonsHtml = `
-          <button class="btn btn-danger" data-act="delete">${t("deleteBtn")}</button>
-          <button class="btn btn-primary" data-act="apply">${isActive ? t("reapplyBtn") : t("applyBtn")}</button>
+        let buttonsHtml = "";
+        if (isBusy) {
+          buttonsHtml = `<button class="btn" disabled>${t("workingBtn")}</button>`;
+        } else if (!installed) {
+          buttonsHtml = `<button class="btn btn-primary" data-act="download" ${anyBusy ? "disabled" : ""}>${t("downloadBtn")}</button>`;
+        } else {
+          buttonsHtml = `
+            <button class="btn btn-danger" data-act="delete" ${anyBusy ? "disabled" : ""}>${t("deleteBtn")}</button>
+            <button class="btn btn-primary" data-act="apply" ${anyBusy ? "disabled" : ""}>${isActive ? t("reapplyBtn") : t("applyBtn")}</button>
+          `;
+        }
+        footerHtml = `
+          <div class="pack-foot">
+            <span class="pack-size">${installed ? t("savedPrefix") + " • " + formatBytes(installed.size) : pack.size}</span>
+            <div class="btn-row">${buttonsHtml}</div>
+          </div>
         `;
       }
 
@@ -755,14 +875,13 @@
           <span class="tag ${isActive ? "good" : ""}">${isActive ? t("activeTag") : pack.tag}</span>
         </div>
         ${previewHtml}
-        <div class="pack-foot">
-          <span class="pack-size">${installed ? t("savedPrefix") + " • " + formatBytes(installed.size) : pack.size}</span>
-          <div class="btn-row">${buttonsHtml}</div>
-        </div>
+        ${footerHtml}
       `;
 
       const dlBtn = card.querySelector('[data-act="download"]');
       if (dlBtn) dlBtn.addEventListener("click", () => handleDownload(pack));
+      const cancelBtn = card.querySelector('[data-act="cancel"]');
+      if (cancelBtn) cancelBtn.addEventListener("click", () => handleCancelDownload());
       const applyBtn = card.querySelector('[data-act="apply"]');
       if (applyBtn) applyBtn.addEventListener("click", () => handleApply(pack));
       const delBtn = card.querySelector('[data-act="delete"]');
@@ -770,6 +889,8 @@
 
       list.appendChild(card);
     });
+
+    if (state.dl.active) updateDownloadDOM();
   }
 
   async function handleDownload(pack) {
@@ -777,20 +898,36 @@
       showToast(t("previewBanner"));
       return;
     }
-    state.busyPackId = pack.id;
+    state.dl = {
+      active: true,
+      packId: pack.id,
+      packName: pack.name,
+      percent: 0,
+      downloaded: 0,
+      total: 0
+    };
     renderPacks();
-    showToast(t("toastDownloading", { name: pack.name }));
-    try {
-      const res = await runTool(["download", pack.id, pack.url]);
-      if (res.errno === 0) {
-        showToast(t("toastReadyApply", { name: pack.name }));
-      } else {
-        showToast(res.stdout.replace(/^ERR:/, "").trim() || "Download failed");
-      }
-    } finally {
-      state.busyPackId = null;
-      await refreshStatus();
+
+    const res = await runTool(["download_start", pack.id, pack.url]);
+    if (res.errno === 0 && res.stdout.startsWith("OK:")) {
+      startDownloadPoll();
+    } else {
+      state.dl.active = false;
+      state.dl.packId = null;
+      showToast(res.stdout.replace(/^ERR:/, "").trim() || "Download failed");
+      renderPacks();
     }
+  }
+
+  async function handleCancelDownload() {
+    stopDownloadPoll();
+    state.dl.active = false;
+    state.dl.packId = null;
+    if (state.isRootWebUI) {
+      await runTool(["download_cancel"]);
+    }
+    showToast(t("cancelledToast"));
+    renderPacks();
   }
 
   async function handleApply(pack) {

@@ -51,6 +51,7 @@ jobs:
             module.prop \
             customize.sh \
             post-fs-data.sh \
+            post-mount.sh \
             service.sh \
             action.sh \
             uninstall.sh \

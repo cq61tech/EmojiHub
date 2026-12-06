@@ -4,6 +4,9 @@ MODDIR="/data/adb/modules/EmojiHub"
 DATA_DIR="/data/adb/emojihub"
 PACKS_DIR="$DATA_DIR/packs"
 CFG="$DATA_DIR/config.env"
+DL_STATE="$DATA_DIR/dl_state.env"
+DL_PID="$DATA_DIR/dl.pid"
+DL_HDR="$DATA_DIR/dl.hdr"
 
 mkdir -p "$PACKS_DIR"
 
@@ -62,10 +65,18 @@ save_cfg() {
   } > "$CFG"
 }
 
+save_dl_state() {
+  {
+    printf "DL_STATUS=%s\n" "$(sh_sq "$1")"
+    printf "DL_PACK=%s\n" "$(sh_sq "$2")"
+    printf "DL_ERR=%s\n" "$(sh_sq "$3")"
+  } > "$DL_STATE"
+}
+
 verify_ttf() {
   FILE="$1"
   [ -s "$FILE" ] || return 1
-  SIZE=$(wc -c < "$FILE" 2>/dev/null)
+  SIZE=$(wc -c < "$FILE" 2>/dev/null | tr -d ' ')
   [ -z "$SIZE" ] && return 1
   [ "$SIZE" -lt 65536 ] && return 1
   if [ -n "$BB" ]; then
@@ -113,7 +124,6 @@ detect_root_mgr() {
   fi
 }
 
-# Insert a separate <family lang="und-Zsye"> block above the stock emoji family
 patch_xml_prepend() {
   SRC="$1"
   DST="$2"
@@ -156,6 +166,13 @@ cmd_status() {
   HAS_FB="false"
   [ -f /system/etc/font_fallback.xml ] && HAS_FB="true"
 
+  MOUNTED="false"
+  if [ "$ACTIVE_PACK" != "stock" ] && [ -f "$MODDIR/system/fonts/NotoColorEmoji.ttf" ] && [ -f /system/fonts/NotoColorEmoji.ttf ]; then
+    m_sz=$(wc -c < "$MODDIR/system/fonts/NotoColorEmoji.ttf" 2>/dev/null | tr -d ' ')
+    s_sz=$(wc -c < /system/fonts/NotoColorEmoji.ttf 2>/dev/null | tr -d ' ')
+    [ -n "$m_sz" ] && [ "$m_sz" = "$s_sz" ] && MOUNTED="true"
+  fi
+
   OEM_JSON=""
   for item in $(detect_oem_fonts); do
     [ -n "$OEM_JSON" ] && OEM_JSON="$OEM_JSON,"
@@ -166,12 +183,12 @@ cmd_status() {
   for f in "$PACKS_DIR"/*.ttf; do
     [ -f "$f" ] || continue
     bn=$(basename "$f" .ttf)
-    sz=$(wc -c < "$f" 2>/dev/null)
+    sz=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
     [ -n "$LOCAL_JSON" ] && LOCAL_JSON="$LOCAL_JSON,"
     LOCAL_JSON="$LOCAL_JSON{\"id\":\"$(json_escape "$bn")\",\"size\":${sz:-0}}"
   done
 
-  printf '{"sdk":%s,"android":"%s","device":"%s %s","root":"%s","recommended":"%s","active_pack":"%s","active_pack_name":"%s","active_method":"%s","gms_block":%s,"pending_reboot":%s,"safe_mode":%s,"has_font_fallback":%s,"oem_fonts":[%s],"installed_packs":[%s]}\n' \
+  printf '{"sdk":%s,"android":"%s","device":"%s %s","root":"%s","recommended":"%s","active_pack":"%s","active_pack_name":"%s","active_method":"%s","gms_block":%s,"pending_reboot":%s,"safe_mode":%s,"mounted":%s,"has_font_fallback":%s,"oem_fonts":[%s],"installed_packs":[%s]}\n' \
     "${API:-0}" \
     "$(json_escape "$REL")" \
     "$(json_escape "$BRAND")" \
@@ -184,6 +201,7 @@ cmd_status() {
     "$([ "$GMS_BLOCK" = "1" ] && echo true || echo false)" \
     "$([ "$PENDING_REBOOT" = "1" ] && echo true || echo false)" \
     "$([ "$SAFE_MODE" = "1" ] && echo true || echo false)" \
+    "$MOUNTED" \
     "$HAS_FB" \
     "$OEM_JSON" \
     "$LOCAL_JSON"
@@ -210,8 +228,6 @@ cmd_apply() {
 
   case "$METHOD" in
     hybrid)
-      # Android 15-17 font_fallback.xml already targets NotoColorEmoji.ttf;
-      # avoid duplicate font files and invalid XML entries.
       cp "$TTF" "$MODDIR/system/fonts/NotoColorEmoji.ttf"
       rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
       ;;
@@ -312,31 +328,116 @@ cmd_clear_cache() {
   echo "OK:Cleared Gboard, Meta, and GMS font caches."
 }
 
-cmd_download() {
+cmd_download_cancel() {
+  if [ -f "$DL_PID" ]; then
+    P=$(cat "$DL_PID" 2>/dev/null)
+    [ -n "$P" ] && kill "$P" >/dev/null 2>&1
+    rm -f "$DL_PID"
+  fi
+  rm -f "$PACKS_DIR"/*.part "$DL_HDR"
+  save_dl_state "idle" "" ""
+  echo "OK:Cancelled"
+}
+
+cmd_download_start() {
   PACK_ID="$1"
   URL="$2"
   OUT="$PACKS_DIR/$PACK_ID.ttf"
   TMP="$PACKS_DIR/$PACK_ID.ttf.part"
-  rm -f "$TMP"
+
+  if [ -f "$DL_PID" ]; then
+    OLD=$(cat "$DL_PID" 2>/dev/null)
+    [ -n "$OLD" ] && kill "$OLD" >/dev/null 2>&1
+    rm -f "$DL_PID"
+  fi
+  rm -f "$TMP" "$DL_HDR"
 
   CURL_BIN=$(find_curl)
-  if [ -n "$CURL_BIN" ]; then
-    "$CURL_BIN" -fsSL --retry 2 -o "$TMP" "$URL"
-  elif command -v wget >/dev/null 2>&1; then
-    wget -qO "$TMP" "$URL"
-  else
+  if [ -z "$CURL_BIN" ] && ! command -v wget >/dev/null 2>&1; then
+    save_dl_state "error" "$PACK_ID" "No curl or wget found"
     echo "ERR:NO_DOWNLOADER"
     exit 2
   fi
 
-  if ! verify_ttf "$TMP"; then
-    rm -f "$TMP"
-    echo "ERR:Download failed or invalid TTF file"
-    exit 1
+  save_dl_state "downloading" "$PACK_ID" ""
+
+  (
+    if [ -n "$CURL_BIN" ]; then
+      "$CURL_BIN" -fsSL --retry 2 -D "$DL_HDR" -o "$TMP" "$URL" &
+      CPID=$!
+      echo "$CPID" > "$DL_PID"
+      wait "$CPID"
+      RC=$?
+    else
+      wget -qO "$TMP" "$URL" &
+      CPID=$!
+      echo "$CPID" > "$DL_PID"
+      wait "$CPID"
+      RC=$?
+    fi
+    rm -f "$DL_PID"
+
+    # If user cancelled while running, do not overwrite idle state
+    DL_STATUS=""
+    [ -f "$DL_STATE" ] && . "$DL_STATE" 2>/dev/null
+    [ "$DL_STATUS" = "idle" ] && rm -f "$TMP" "$DL_HDR" && exit 0
+
+    if [ "$RC" -ne 0 ]; then
+      rm -f "$TMP" "$DL_HDR"
+      save_dl_state "error" "$PACK_ID" "Network download failed (code $RC)"
+      exit 1
+    fi
+
+    if ! verify_ttf "$TMP"; then
+      rm -f "$TMP" "$DL_HDR"
+      save_dl_state "error" "$PACK_ID" "Invalid or corrupt TTF file"
+      exit 1
+    fi
+
+    mv "$TMP" "$OUT"
+    chmod 0644 "$OUT"
+    rm -f "$DL_HDR"
+    save_dl_state "done" "$PACK_ID" ""
+  ) </dev/null >/dev/null 2>&1 &
+
+  echo "OK:STARTED"
+}
+
+cmd_download_progress() {
+  DL_STATUS="idle"
+  DL_PACK=""
+  DL_ERR=""
+  [ -f "$DL_STATE" ] && . "$DL_STATE" 2>/dev/null
+
+  DL_BYTES=0
+  TOTAL=0
+  PCT=0
+
+  if [ "$DL_STATUS" = "downloading" ] && [ -n "$DL_PACK" ]; then
+    TMP="$PACKS_DIR/$DL_PACK.ttf.part"
+    if [ -f "$TMP" ]; then
+      DL_BYTES=$(wc -c < "$TMP" 2>/dev/null | tr -d ' ')
+      case "$DL_BYTES" in ''|*[!0-9]*) DL_BYTES=0 ;; esac
+    fi
+    if [ -f "$DL_HDR" ]; then
+      TOTAL=$(tr -d '\r' < "$DL_HDR" 2>/dev/null | grep -i '^content-length:' | tail -n 1 | sed 's/^[^:]*:[[:space:]]*//')
+      case "$TOTAL" in ''|*[!0-9]*) TOTAL=0 ;; esac
+    fi
+    if [ "$TOTAL" -gt 0 ]; then
+      PCT=$((DL_BYTES * 100 / TOTAL))
+      [ "$PCT" -gt 99 ] && PCT=99
+    fi
+  elif [ "$DL_STATUS" = "done" ]; then
+    PCT=100
   fi
-  mv "$TMP" "$OUT"
-  chmod 0644 "$OUT"
-  echo "OK:Downloaded $PACK_ID"
+
+  printf '{"state":"%s","pack":"%s","downloaded":%s,"total":%s,"percent":%s,"error":"%s"}\n' \
+    "$(json_escape "$DL_STATUS")" \
+    "$(json_escape "$DL_PACK")" \
+    "$DL_BYTES" \
+    "$TOTAL" \
+    "$PCT" \
+    "$(json_escape "$DL_ERR")"
 }
 
 cmd_scan_downloads() {
@@ -346,7 +447,7 @@ cmd_scan_downloads() {
     for f in "$dir"/*.ttf "$dir"/*.TTF; do
       [ -f "$f" ] || continue
       bn=$(basename "$f")
-      sz=$(wc -c < "$f" 2>/dev/null)
+      sz=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
       [ -n "$OUT" ] && OUT="$OUT,"
       OUT="$OUT{\"name\":\"$(json_escape "$bn")\",\"path\":\"$(json_escape "$f")\",\"size\":${sz:-0}}"
     done
@@ -386,7 +487,9 @@ case "$1" in
   clear_safe_mode) cmd_clear_safe_mode ;;
   toggle_gms) cmd_toggle_gms "$2" ;;
   clear_cache) cmd_clear_cache ;;
-  download) cmd_download "$2" "$3" ;;
+  download_start) cmd_download_start "$2" "$3" ;;
+  download_progress) cmd_download_progress ;;
+  download_cancel) cmd_download_cancel ;;
   scan_downloads) cmd_scan_downloads ;;
   import) cmd_import "$2" ;;
   delete_pack) cmd_delete_pack "$2" ;;

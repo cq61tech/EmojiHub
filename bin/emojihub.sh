@@ -7,7 +7,6 @@ CFG="$DATA_DIR/config.env"
 
 mkdir -p "$PACKS_DIR"
 
-# Find busybox for reliable awk/od/stat
 BB=""
 for p in /data/adb/ksu/bin/busybox /data/adb/ap/bin/busybox /data/adb/magisk/busybox "$(command -v busybox 2>/dev/null)"; do
   [ -n "$p" ] && [ -x "$p" ] && BB="$p" && break
@@ -44,6 +43,7 @@ load_cfg() {
   ACTIVE_METHOD="hybrid"
   GMS_BLOCK="0"
   PENDING_REBOOT="0"
+  SAFE_MODE="0"
   [ -f "$CFG" ] && . "$CFG"
 }
 
@@ -54,6 +54,7 @@ ACTIVE_PACK_NAME=$ACTIVE_PACK_NAME
 ACTIVE_METHOD=$ACTIVE_METHOD
 GMS_BLOCK=$GMS_BLOCK
 PENDING_REBOOT=$PENDING_REBOOT
+SAFE_MODE=$SAFE_MODE
 CFG
 }
 
@@ -166,7 +167,7 @@ cmd_status() {
     LOCAL_JSON="$LOCAL_JSON{\"id\":\"$(json_escape "$bn")\",\"size\":${sz:-0}}"
   done
 
-  printf '{"sdk":%s,"android":"%s","device":"%s %s","root":"%s","recommended":"%s","active_pack":"%s","active_pack_name":"%s","active_method":"%s","gms_block":%s,"pending_reboot":%s,"has_font_fallback":%s,"oem_fonts":[%s],"installed_packs":[%s]}\n' \
+  printf '{"sdk":%s,"android":"%s","device":"%s %s","root":"%s","recommended":"%s","active_pack":"%s","active_pack_name":"%s","active_method":"%s","gms_block":%s,"pending_reboot":%s,"safe_mode":%s,"has_font_fallback":%s,"oem_fonts":[%s],"installed_packs":[%s]}\n' \
     "${API:-0}" \
     "$(json_escape "$REL")" \
     "$(json_escape "$BRAND")" \
@@ -178,6 +179,7 @@ cmd_status() {
     "$(json_escape "$ACTIVE_METHOD")" \
     "$([ "$GMS_BLOCK" = "1" ] && echo true || echo false)" \
     "$([ "$PENDING_REBOOT" = "1" ] && echo true || echo false)" \
+    "$([ "$SAFE_MODE" = "1" ] && echo true || echo false)" \
     "$HAS_FB" \
     "$OEM_JSON" \
     "$LOCAL_JSON"
@@ -261,6 +263,7 @@ cmd_apply() {
   ACTIVE_PACK_NAME="$PACK_NAME"
   ACTIVE_METHOD="$METHOD"
   PENDING_REBOOT="1"
+  SAFE_MODE="0"
   save_cfg
   echo "OK:Applied $PACK_NAME via $METHOD. Reboot to take effect."
 }
@@ -271,8 +274,16 @@ cmd_revert() {
   ACTIVE_PACK="stock"
   ACTIVE_PACK_NAME="System Stock"
   PENDING_REBOOT="1"
+  SAFE_MODE="0"
   save_cfg
   echo "OK:Reverted to system stock emojis. Reboot to take effect."
+}
+
+cmd_clear_safe_mode() {
+  load_cfg
+  SAFE_MODE="0"
+  save_cfg
+  echo "OK:Cleared recovery notice."
 }
 
 cmd_toggle_gms() {
@@ -293,7 +304,6 @@ cmd_toggle_gms() {
 }
 
 cmd_clear_cache() {
-  # Clear emoji caches without wiping user app data
   rm -rf /data/data/com.google.android.inputmethod.latin/cache/emoji* 2>/dev/null
   rm -rf /data/data/com.google.android.inputmethod.latin/files/emoji* 2>/dev/null
   rm -rf /data/data/com.facebook.katana/app_ras_blobs/FacebookEmoji.ttf 2>/dev/null
@@ -374,6 +384,7 @@ case "$1" in
   status) cmd_status ;;
   apply) cmd_apply "$2" "$3" "$4" ;;
   revert) cmd_revert ;;
+  clear_safe_mode) cmd_clear_safe_mode ;;
   toggle_gms) cmd_toggle_gms "$2" ;;
   clear_cache) cmd_clear_cache ;;
   download) cmd_download "$2" "$3" ;;

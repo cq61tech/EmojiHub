@@ -20,7 +20,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add webroot/previews webroot/catalog.json
+          git add ui/previews ui/catalog.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update emoji pack previews and sizes"
             git push

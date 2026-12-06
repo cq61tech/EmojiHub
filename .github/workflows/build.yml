@@ -56,7 +56,7 @@ jobs:
             uninstall.sh \
             LICENSE \
             bin \
-            webroot \
+            ui \
             packs \
             -x '*.DS_Store'
 

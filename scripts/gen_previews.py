@@ -1,8 +1,8 @@
 import json, pathlib, re, subprocess, tempfile, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CATALOG_PATH = ROOT / "webroot/catalog.json"
-OUT_DIR = ROOT / "webroot/previews"
+CATALOG_PATH = ROOT / "ui/catalog.json"
+OUT_DIR = ROOT / "ui/previews"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 SAMPLE_EMOJIS = ["😀", "🥹", "🔥", "💀", "🫶", "👾"]
@@ -33,6 +33,26 @@ def to_media_lfs(url: str):
         return f"https://media.githubusercontent.com/media/{m.group(1)}/{m.group(2)}"
     return None
 
+def gh_contents_ttf(repo: str, path: str, include=(), exclude=()):
+    urls = []
+    try:
+        items = fetch_json(f"https://api.github.com/repos/{repo}/contents/{path}")
+        if not isinstance(items, list):
+            return []
+        for it in items:
+            name = it.get("name", "").lower()
+            dl = it.get("download_url", "")
+            if not name.endswith(".ttf") or not dl:
+                continue
+            if include and not any(k in name for k in include):
+                continue
+            if exclude and any(k in name for k in exclude):
+                continue
+            urls.append(dl)
+    except Exception as e:
+        print(f"  [contents] {repo}/{path} failed: {e}")
+    return urls
+
 def gh_latest_release_ttf(repo: str):
     urls = []
     try:
@@ -43,7 +63,7 @@ def gh_latest_release_ttf(repo: str):
             if name.endswith(".ttf") and dl:
                 urls.append(dl)
     except Exception as e:
-        print(f"  [api] {repo} releases failed: {e}")
+        print(f"  [releases] {repo} failed: {e}")
     return urls
 
 def gh_tree_ttf(repo: str, prefer: str = ""):
@@ -75,16 +95,21 @@ def candidate_urls(pack: dict):
         urls += gh_tree_ttf("Magisk-Modules-Alt-Repo/FluentEmojiMagisk", "NotoColorEmoji")
         urls += gh_latest_release_ttf("Magisk-Modules-Alt-Repo/FluentEmojiMagisk")
     elif pid == "noto_latest":
+        urls += gh_contents_ttf("googlefonts/noto-emoji", "fonts", include=("notocoloremoji",), exclude=("colr", "windows", "noflags"))
+        urls += gh_contents_ttf("googlefonts/noto-emoji", "fonts", include=("notocoloremoji",), exclude=("colr",))
+        urls += gh_contents_ttf("google/fonts", "ofl/notocoloremoji", include=("notocoloremoji",))
         urls += [
-            "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/fonts/NotoColorEmoji.ttf",
-            "https://media.githubusercontent.com/media/googlefonts/noto-emoji/main/fonts/NotoColorEmoji.ttf",
-            "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/fonts/NotoColorEmoji_WindowsCompatible.ttf",
+            "https://cdn.jsdelivr.net/gh/googlefonts/noto-emoji@main/fonts/NotoColorEmoji.ttf",
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/notocoloremoji/NotoColorEmoji-Regular.ttf",
         ]
     elif pid == "noto_colrv1":
+        urls += gh_contents_ttf("googlefonts/noto-emoji", "fonts", include=("colrv1",), exclude=("noflags",))
+        urls += gh_contents_ttf("googlefonts/noto-emoji", "fonts", include=("colr",))
+        urls += gh_contents_ttf("googlefonts/noto-emoji", "colrv1/fonts", include=("colr",))
+        urls += gh_tree_ttf("googlefonts/noto-emoji", "COLRv1")
         urls += [
+            "https://cdn.jsdelivr.net/gh/googlefonts/noto-emoji@main/fonts/Noto-COLRv1.ttf",
             "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/fonts/Noto-COLRv1.ttf",
-            "https://media.githubusercontent.com/media/googlefonts/noto-emoji/main/fonts/Noto-COLRv1.ttf",
-            "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/fonts/Noto-COLRv1-noflags.ttf",
         ]
     seen, out = set(), []
     for u in urls:
@@ -105,7 +130,7 @@ def download_working_font(pack: dict):
                     url = lfs_url
             if is_valid_font(raw):
                 return url, raw
-            print(f"  [skip] {url} -> invalid header ({len(raw)} bytes, head={raw[:16]!r})")
+            print(f"  [skip] {url} -> invalid header ({len(raw)} bytes)")
         except Exception as e:
             print(f"  [err] {url} -> {e}")
     return None, None

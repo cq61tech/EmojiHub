@@ -19,6 +19,9 @@ if [ -n "$API" ] && [ "$API" -gt 37 ]; then
   ui_print "! Unverified SDK $API detected, continuing anyway."
 fi
 
+# Keep module Action-only in root managers
+rm -rf "$MODPATH/webroot" /data/adb/modules/EmojiHub/webroot
+
 DATA_DIR="/data/adb/emojihub"
 mkdir -p "$DATA_DIR/packs"
 
@@ -44,6 +47,7 @@ ACTIVE_PACK_NAME=System Stock
 ACTIVE_METHOD=$REC_METHOD
 GMS_BLOCK=0
 PENDING_REBOOT=0
+SAFE_MODE=0
 CFG
 fi
 
@@ -55,4 +59,4 @@ set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755
 
 ui_print "- Recommended method: $REC_METHOD"
-ui_print "- Open WebUI (or tap Action in Magisk) after reboot."
+ui_print "- Tap Action in Magisk, KernelSU, or APatch after reboot."

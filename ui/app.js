@@ -1,38 +1,34 @@
 (() => {
-  const REMOTE_CATALOG = "https://raw.githubusercontent.com/cq61tech/EmojiHub/main/webroot/catalog.json";
+  const REMOTE_CATALOG = "https://raw.githubusercontent.com/cq61tech/EmojiHub/main/ui/catalog.json";
 
   const I18N = {
     en: {
-      previewBanner: "Browser preview mode. Open from KernelSU, APatch, or KsuWebUI to apply packs.",
-      rebootBanner: "Changes staged. Reboot to load the new emoji font.",
+      previewBanner: "Browser preview mode. Launch from Action in Magisk, KernelSU, or APatch.",
+      safeModeBanner: "Crash protection triggered: SystemUI restarted 5 times in a row. All features were turned off. Apply a pack again to re-enable.",
+      okBtn: "OK",
+      rebootBanner: "Changes staged. Reboot to apply the new emoji font.",
       rebootBtn: "Reboot",
-      liveTitle: "Live Emoji Preview",
-      liveSub: "Shows what your device currently renders",
-      testPlaceholder: "Type or paste emojis here to test...",
+      liveTitle: "Emoji Test",
+      testPlaceholder: "Type or paste emojis here...",
       metaAndroid: "Android",
       metaMethod: "Method",
       metaStack: "Font Stack",
-      quickTitle: "Quick Actions",
-      quickSub: "Fast jumps without scrolling",
-      browsePacksTitle: "Browse Emoji Packs",
-      browsePacksSub: "Download from catalog or import local .ttf",
+      browsePacksTitle: "Emoji Packs",
+      browsePacksSub: "Catalog & local .ttf import",
       openBtn: "Open",
       checkMethodTitle: "Install Method",
       changeBtn: "Change",
       packsTitle: "Emoji Packs",
-      packsSub: "Download on demand or import from /Download",
+      packsSub: "On-demand downloads & /Download .ttf",
       syncBtn: "Sync",
       tabCatalog: "Catalog",
       tabDownloaded: "Downloaded",
       tabLocal: "Local .ttf",
       methodsTitle: "Install Method",
-      methodsSub: "Tap any method to inspect and apply",
-      detectedTitle: "Detected System Environment",
-      detectedSub: "Used to pick the recommended method",
+      methodsSub: "Tap a method to inspect and apply",
       oemFontsLabel: "OEM Emoji Fonts",
       recommendedLabel: "Recommended",
-      prefTitle: "Appearance & Language",
-      prefSub: "Interface language and dock effect",
+      prefTitle: "Preferences",
       langLabel: "Language",
       dockStyleLabel: "Dock Style",
       dockStyleSub: "Auto uses Classic Blur on Android 10–11",
@@ -40,26 +36,23 @@
       dockLiquid: "Liquid Glass",
       dockClassic: "Classic Blur",
       maintTitle: "Maintenance",
-      maintSub: "Cache fixes and stock recovery",
       gmsTitle: "Block GMS Font Updates",
-      gmsSub: "Stops Play Services from reverting emojis in /data/fonts",
+      gmsSub: "Prevents Play Services overrides in /data/fonts",
       cacheTitle: "Clear Emoji Caches",
-      cacheSub: "Resets Gboard, Facebook/Messenger, and /data/fonts cache",
+      cacheSub: "Gboard, Facebook/Messenger, and /data/fonts",
       cleanBtn: "Clean",
       revertTitle: "Revert to System Stock",
-      revertSub: "Removes active overlay and restores default ROM emojis",
+      revertSub: "Removes overlay and restores ROM emojis",
       revertBtn: "Revert",
-      creditsTitle: "Credits & About",
-      creditsSub: "Open-source module & upstream font projects",
+      creditsTitle: "Credits",
       devLabel: "Developer",
-      upstreamLabel: "Emoji Font Sources",
+      upstreamLabel: "Font Sources",
       upstreamSub: "apple-emoji-linux, Google Noto, Twemoji, Blobmoji, OpenMoji, Tossface, One UI & Fluent community builds",
-      webuiLabel: "WebUI Ecosystem",
+      webuiLabel: "WebUI Runtime",
       navHome: "Home",
       navPacks: "Packs",
       navMethods: "Methods",
       navSettings: "Settings",
-      recShort: "Rec",
       recFull: "Recommended",
       cancelBtn: "Cancel",
       applyBtn: "Apply",
@@ -72,101 +65,94 @@
       noneLabel: "None",
       importApplyBtn: "Import & Apply",
       localFontLabel: "Local font file",
-      emptyDownloaded: "No packs downloaded yet. Switch to Catalog to grab one.",
-      emptyLocal: "No .ttf files found in /sdcard/Download. Drop a custom emoji .ttf there and open this tab again.",
+      emptyDownloaded: "No packs downloaded yet.",
+      emptyLocal: "No .ttf files found in /sdcard/Download.",
       toastCatalogSynced: "Catalog synced ({n} packs)",
       toastCatalogFail: "Could not sync remote catalog",
       toastDownloading: "Downloading {name}...",
       toastReadyApply: "{name} ready. Tap Apply.",
       toastDeleted: "Deleted {name}",
-      toastMethodSet: "Method selected. Now apply any emoji pack.",
+      toastMethodSet: "Method selected. Apply any pack to stage it.",
       toastReapplying: "Re-applying active pack...",
       toastRebooting: "Rebooting...",
       methods: {
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Patches both font_fallback.xml and fonts.xml, then mounts the pack alongside NotoColorEmoji.ttf. Built for Android 15, 16, and 17 where the system switched away from fonts.xml.",
-          note: "Best default on AOSP / Pixel ROMs running Android 15 or newer."
+          body: "Patches both font_fallback.xml and fonts.xml, then mounts the pack alongside NotoColorEmoji.ttf. Built for Android 15, 16, and 17.",
+          note: "Default choice for AOSP and Pixel ROMs on Android 15+."
         },
         spoof: {
           name: "Direct Spoof",
           short: "Android 10–14 & DenyList",
-          body: "Replaces the system emoji filename directly without touching XML configs. Apps hidden behind DenyList still find the exact expected file path and won't crash.",
+          body: "Replaces the system emoji filename directly without editing XML files. Apps behind DenyList keep finding the exact stock path.",
           note: "Pick this on Android 10–14 or if banking apps dislike XML edits."
         },
         prepend: {
           name: "Safe Prepend",
           short: "Fallback to stock glyphs",
-          body: "Keeps your stock NotoColorEmoji.ttf intact and puts the selected pack ahead of it in XML order. Missing newer Unicode emojis fall back to stock instead of blank boxes.",
-          note: "Great for older or stylized packs like Blobmoji and OpenMoji."
+          body: "Keeps stock NotoColorEmoji.ttf untouched and puts the selected pack ahead of it in XML order. Missing glyphs fall back to stock instead of blank boxes.",
+          note: "Useful for older or stylized sets like Blobmoji and OpenMoji."
         },
         oem_deep: {
           name: "OEM Deep",
           short: "One UI, HyperOS, ColorOS",
-          body: "Maps OEM emoji files (SamsungColorEmoji, ColorUniEmoji, MiuiColorEmoji, etc.) across /system and /product, rewrites XML entries, and blocks Play Services dynamic font overrides.",
-          note: "Use this on stock OEM skins where regular NotoColorEmoji replacement gets ignored."
+          body: "Maps OEM emoji files (SamsungColorEmoji, ColorUniEmoji, MiuiColorEmoji, etc.) across /system and /product, rewrites XML entries, and blocks GMS dynamic overrides.",
+          note: "Use on stock OEM skins where standard NotoColorEmoji replacement gets ignored."
         }
       }
     },
     tr: {
-      previewBanner: "Tarayıcı önizleme modu. Paket uygulamak için KernelSU, APatch veya KsuWebUI içinden aç.",
-      rebootBanner: "Değişiklikler hazırlandı. Yeni emojilerin yüklenmesi için yeniden başlat.",
+      previewBanner: "Tarayıcı önizleme modu. Magisk, KernelSU veya APatch içinden Aksiyon ile aç.",
+      safeModeBanner: "Çökme koruması devrede: SystemUI art arda 5 kez yeniden başladı. Tüm özellikler kapatıldı; tekrar açmak için bir paket uygula.",
+      okBtn: "Tamam",
+      rebootBanner: "Değişiklikler hazır. Yeni emojiler için yeniden başlat.",
       rebootBtn: "Yeniden Başlat",
-      liveTitle: "Canlı Emoji Önizleme",
-      liveSub: "Cihazının şu an gösterdiği aktif emojiler",
-      testPlaceholder: "Test etmek için buraya emoji yaz veya yapıştır...",
+      liveTitle: "Emoji Testi",
+      testPlaceholder: "Emoji yaz veya yapıştır...",
       metaAndroid: "Android",
       metaMethod: "Metot",
       metaStack: "Font Yapısı",
-      quickTitle: "Hızlı Erişim",
-      quickSub: "Aşağı kaydırmadan doğrudan geç",
       browsePacksTitle: "Emoji Paketleri",
-      browsePacksSub: "Katalogdan indir veya yerel .ttf içe aktar",
+      browsePacksSub: "Katalog ve yerel .ttf içe aktarma",
       openBtn: "Aç",
       checkMethodTitle: "Kurulum Metodu",
       changeBtn: "Değiştir",
       packsTitle: "Emoji Paketleri",
-      packsSub: "İstediğini indir veya /Download içinden seç",
+      packsSub: "İsteğe bağlı indirme ve /Download .ttf",
       syncBtn: "Yenile",
       tabCatalog: "Katalog",
       tabDownloaded: "İndirilenler",
       tabLocal: "Yerel .ttf",
       methodsTitle: "Kurulum Metodu",
-      methodsSub: "Açıklamayı görmek ve uygulamak için dokun",
-      detectedTitle: "Algılanan Sistem Ortamı",
-      detectedSub: "Önerilen metot buna göre seçilir",
+      methodsSub: "Açıklamayı görmek ve seçmek için dokun",
       oemFontsLabel: "OEM Emoji Dosyaları",
       recommendedLabel: "Önerilen",
-      prefTitle: "Görünüm ve Dil",
-      prefSub: "Arayüz dili ve alt dock efekti",
+      prefTitle: "Tercihler",
       langLabel: "Dil",
       dockStyleLabel: "Dock Stili",
       dockStyleSub: "Otomatik mod Android 10–11 için Klasik Blur kullanır",
       dockAuto: "Otomatik",
       dockLiquid: "Liquid Glass",
       dockClassic: "Klasik Blur",
-      maintTitle: "Bakım ve Kurtarma",
-      maintSub: "Önbellek temizliği ve stok emojilere dönüş",
+      maintTitle: "Bakım",
       gmsTitle: "GMS Font Güncellemelerini Engelle",
-      gmsSub: "Play Hizmetlerinin /data/fonts üzerinden emojileri bozmasını durdurur",
+      gmsSub: "Play Hizmetlerinin /data/fonts üzerinden yazmasını durdurur",
       cacheTitle: "Emoji Önbelleklerini Temizle",
-      cacheSub: "Gboard, Facebook/Messenger ve /data/fonts önbelleğini sıfırlar",
+      cacheSub: "Gboard, Facebook/Messenger ve /data/fonts",
       cleanBtn: "Temizle",
       revertTitle: "Sistem Stok Emojilerine Dön",
-      revertSub: "Aktif yamayı kaldırır ve ROM varsayılanlarını geri getirir",
+      revertSub: "Aktif yamayı siler ve ROM varsayılanına döner",
       revertBtn: "Sıfırla",
-      creditsTitle: "Emeği Geçenler & Hakkında",
-      creditsSub: "Açık kaynak modül ve üst kaynak font projeleri",
+      creditsTitle: "Emeği Geçenler",
       devLabel: "Geliştirici",
-      upstreamLabel: "Emoji Font Kaynakları",
+      upstreamLabel: "Font Kaynakları",
       upstreamSub: "apple-emoji-linux, Google Noto, Twemoji, Blobmoji, OpenMoji, Tossface, One UI ve Fluent topluluk derlemeleri",
-      webuiLabel: "WebUI Ekosistemi",
+      webuiLabel: "WebUI Altyapısı",
       navHome: "Ana Sayfa",
       navPacks: "Paketler",
       navMethods: "Metotlar",
       navSettings: "Ayarlar",
-      recShort: "Öneri",
       recFull: "Önerilen",
       cancelBtn: "İptal",
       applyBtn: "Uygula",
@@ -179,74 +165,70 @@
       noneLabel: "Yok",
       importApplyBtn: "İçe Aktar ve Uygula",
       localFontLabel: "Yerel font dosyası",
-      emptyDownloaded: "Henüz indirilen paket yok. Katalog sekmesinden bir paket indirebilirsin.",
-      emptyLocal: "/sdcard/Download klasöründe .ttf dosyası bulunamadı. Özel bir emoji .ttf dosyasını oraya atıp tekrar bak.",
+      emptyDownloaded: "Henüz indirilen paket yok.",
+      emptyLocal: "/sdcard/Download içinde .ttf dosyası bulunamadı.",
       toastCatalogSynced: "Katalog güncellendi ({n} paket)",
       toastCatalogFail: "Uzak katalog alınamadı",
       toastDownloading: "{name} indiriliyor...",
       toastReadyApply: "{name} hazır. Şimdi Uygula'ya bas.",
       toastDeleted: "{name} silindi",
-      toastMethodSet: "Metot seçildi. Şimdi bir emoji paketi uygula.",
+      toastMethodSet: "Metot seçildi. Uygulamak için bir paket seç.",
       toastReapplying: "Aktif paket yeni metotla uygulanıyor...",
       toastRebooting: "Yeniden başlatılıyor...",
       methods: {
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Hem font_fallback.xml hem fonts.xml dosyalarını yamalayıp paketi NotoColorEmoji.ttf ile birlikte bağlar. Android 15, 16 ve 17'deki yeni font mimarisi için hazırlanmıştır.",
-          note: "Android 15 ve üzeri AOSP / Pixel ROM'lar için en sorunsuz varsayılan."
+          body: "Hem font_fallback.xml hem fonts.xml dosyalarını yamalar ve paketi NotoColorEmoji.ttf ile birlikte bağlar. Android 15, 16 ve 17 içindir.",
+          note: "Android 15+ AOSP / Pixel ROM'lar için varsayılan seçenek."
         },
         spoof: {
           name: "Direct Spoof",
           short: "Android 10–14 & DenyList",
-          body: "XML dosyalarına hiç dokunmadan sistem emoji dosyasının birebir aynı adıyla üstüne biner. DenyList'teki bankacılık veya oyun uygulamaları dosya yolunu kaybetmez.",
+          body: "XML dosyalarına dokunmadan doğrudan sistem emoji dosya adının üstüne biner. DenyList'teki uygulamalar stok dosya yolunu kaybetmez.",
           note: "Android 10–14 kullanıyorsan veya XML değişikliğini sevmeyen uygulamalar varsa bunu seç."
         },
         prepend: {
           name: "Safe Prepend",
           short: "Eksik emojide stok yedeği",
-          body: "Stok NotoColorEmoji.ttf dosyasına dokunmaz, seçtiğin paketi XML sırasının en başına koyar. Pakette olmayan yeni emojilerde kare çıkmak yerine stok emoji görünür.",
-          note: "Blobmoji ve OpenMoji gibi eski veya stilize paketler için idealdir."
+          body: "Stok NotoColorEmoji.ttf dosyasını korur, seçtiğin paketi XML'de en üste koyar. Pakette olmayan yeni emojilerde kare yerine stok emoji çıkar.",
+          note: "Blobmoji ve OpenMoji gibi stilize veya eski paketler için uygundur."
         },
         oem_deep: {
           name: "OEM Deep",
           short: "One UI, HyperOS, ColorOS",
-          body: "/system ve /product altındaki OEM emoji dosyalarını (SamsungColorEmoji, ColorUniEmoji, MiuiColorEmoji vb.) eşler, XML'i günceller ve GMS font güncellemelerini keser.",
-          note: "Standart değişikliğin görmezden gelindiği One UI, HyperOS ve ColorOS cihazlar için."
+          body: "/system ve /product içindeki OEM emoji dosyalarını (SamsungColorEmoji, ColorUniEmoji, MiuiColorEmoji vb.) eşler ve GMS üzerine yazmasını keser.",
+          note: "Standart değişikliğin çalışmadığı stok OEM arayüzleri içindir."
         }
       }
     },
     ru: {
-      previewBanner: "Режим предпросмотра в браузере. Откройте через KernelSU, APatch или KsuWebUI для применения.",
-      rebootBanner: "Изменения готовы. Перезагрузите устройство для загрузки эмодзи.",
+      previewBanner: "Режим предпросмотра. Откройте через кнопку «Действие» в Magisk, KernelSU или APatch.",
+      safeModeBanner: "Сработала защита от сбоев: SystemUI перезапустился 5 раз подряд. Все функции отключены. Примените пакет снова для включения.",
+      okBtn: "ОК",
+      rebootBanner: "Изменения готовы. Перезагрузите устройство.",
       rebootBtn: "Перезагрузить",
-      liveTitle: "Живой предпросмотр",
-      liveSub: "Эмодзи, которые сейчас отображает система",
-      testPlaceholder: "Введите или вставьте эмодзи для проверки...",
+      liveTitle: "Тест эмодзи",
+      testPlaceholder: "Введите или вставьте эмодзи...",
       metaAndroid: "Android",
       metaMethod: "Метод",
       metaStack: "Стек шрифтов",
-      quickTitle: "Быстрые действия",
-      quickSub: "Быстрый переход без прокрутки",
       browsePacksTitle: "Пакеты эмодзи",
-      browsePacksSub: "Скачать из каталога или импортировать .ttf",
+      browsePacksSub: "Каталог и импорт .ttf",
       openBtn: "Открыть",
       checkMethodTitle: "Метод установки",
       changeBtn: "Изменить",
       packsTitle: "Пакеты эмодзи",
-      packsSub: "Загрузка по запросу или импорт из /Download",
+      packsSub: "Загрузка по запросу и /Download .ttf",
       syncBtn: "Обновить",
       tabCatalog: "Каталог",
       tabDownloaded: "Загруженные",
       tabLocal: "Локальные .ttf",
       methodsTitle: "Метод установки",
-      methodsSub: "Нажмите на метод, чтобы прочитать описание и выбрать",
-      detectedTitle: "Окружение системы",
-      detectedSub: "Используется для подбора рекомендованного метода",
+      methodsSub: "Нажмите на метод для описания и выбора",
       oemFontsLabel: "OEM-шрифты эмодзи",
       recommendedLabel: "Рекомендуется",
-      prefTitle: "Внешний вид и язык",
-      prefSub: "Язык интерфейса и стиль нижней панели",
+      prefTitle: "Настройки",
       langLabel: "Язык",
       dockStyleLabel: "Стиль дока",
       dockStyleSub: "Авто использует Classic Blur на Android 10–11",
@@ -254,26 +236,23 @@
       dockLiquid: "Liquid Glass",
       dockClassic: "Classic Blur",
       maintTitle: "Обслуживание",
-      maintSub: "Очистка кэша и возврат стока",
       gmsTitle: "Блокировка шрифтов GMS",
-      gmsSub: "Запрещает Play Сервисам сбрасывать эмодзи в /data/fonts",
+      gmsSub: "Запрещает сброс эмодзи через /data/fonts",
       cacheTitle: "Очистить кэш эмодзи",
-      cacheSub: "Сброс кэша Gboard, Facebook/Messenger и /data/fonts",
+      cacheSub: "Gboard, Facebook/Messenger и /data/fonts",
       cleanBtn: "Очистить",
       revertTitle: "Вернуть стоковые эмодзи",
-      revertSub: "Удаляет активный оверлей и возвращает шрифт прошивки",
+      revertSub: "Удаляет оверлей и возвращает шрифт прошивки",
       revertBtn: "Сбросить",
-      creditsTitle: "О модуле и авторах",
-      creditsSub: "Открытый исходный код и источники шрифтов",
+      creditsTitle: "О модуле",
       devLabel: "Разработчик",
       upstreamLabel: "Источники шрифтов",
       upstreamSub: "apple-emoji-linux, Google Noto, Twemoji, Blobmoji, OpenMoji, Tossface, сборки One UI и Fluent",
-      webuiLabel: "Экосистема WebUI",
+      webuiLabel: "Среда WebUI",
       navHome: "Главная",
       navPacks: "Пакеты",
       navMethods: "Методы",
       navSettings: "Настройки",
-      recShort: "Рек.",
       recFull: "Рекомендуется",
       cancelBtn: "Отмена",
       applyBtn: "Применить",
@@ -286,40 +265,40 @@
       noneLabel: "Нет",
       importApplyBtn: "Импорт и применить",
       localFontLabel: "Локальный файл шрифта",
-      emptyDownloaded: "Нет загруженных пакетов. Перейдите в Каталог.",
-      emptyLocal: "Файлы .ttf не найдены в /sdcard/Download. Поместите шрифт туда и откройте вкладку снова.",
+      emptyDownloaded: "Нет загруженных пакетов.",
+      emptyLocal: "Файлы .ttf не найдены в /sdcard/Download.",
       toastCatalogSynced: "Каталог обновлён ({n} пак.)",
       toastCatalogFail: "Не удалось синхронизировать каталог",
       toastDownloading: "Загрузка {name}...",
       toastReadyApply: "{name} загружен. Нажмите «Применить».",
       toastDeleted: "Удалено: {name}",
-      toastMethodSet: "Метод выбран. Теперь примените пакет эмодзи.",
-      toastReapplying: "Повторное применение активного пакета...",
+      toastMethodSet: "Метод выбран. Примените любой пакет.",
+      toastReapplying: "Повторное применение пакета...",
       toastRebooting: "Перезагрузка...",
       methods: {
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Патчит и font_fallback.xml, и fonts.xml, монтируя пакет вместе с NotoColorEmoji.ttf. Создан для Android 15, 16 и 17.",
-          note: "Лучший выбор по умолчанию для AOSP / Pixel на Android 15 и выше."
+          body: "Патчит font_fallback.xml и fonts.xml, монтируя пакет вместе с NotoColorEmoji.ttf. Для Android 15, 16 и 17.",
+          note: "Оптимальный выбор для AOSP / Pixel на Android 15+."
         },
         spoof: {
           name: "Direct Spoof",
           short: "Android 10–14 и DenyList",
-          body: "Напрямую подменяет системный файл эмодзи без правки XML. Приложения в DenyList не теряют путь к шрифту и не вылетают.",
-          note: "Выбирайте на Android 10–14 или если банковские приложения не любят правки XML."
+          body: "Подменяет системный файл эмодзи напрямую без правки XML. Приложения в DenyList не теряют путь к шрифту.",
+          note: "Для Android 10–14 или при проблемах с XML."
         },
         prepend: {
           name: "Safe Prepend",
           short: "Резерв стоковых глифов",
-          body: "Оставляет стоковый NotoColorEmoji.ttf нетронутым и ставит ваш пакет выше него в XML. Отсутствующие новые эмодзи подтянутся из стока.",
-          note: "Отлично подходит для Blobmoji, OpenMoji и других стилизованных наборов."
+          body: "Оставляет стоковый NotoColorEmoji.ttf и ставит выбранный пакет выше в XML. Отсутствующие глифы берутся из стока.",
+          note: "Хорошо подходит для Blobmoji и OpenMoji."
         },
         oem_deep: {
           name: "OEM Deep",
           short: "One UI, HyperOS, ColorOS",
-          body: "Подменяет OEM-шрифты (SamsungColorEmoji, ColorUniEmoji, MiuiColorEmoji и др.) в /system и /product, обновляет XML и блокирует сброс от GMS.",
-          note: "Для прошивок One UI, HyperOS и ColorOS, где обычная подмена игнорируется."
+          body: "Подменяет OEM-шрифты (SamsungColorEmoji, ColorUniEmoji, MiuiColorEmoji и др.) в /system и /product и блокирует сброс GMS.",
+          note: "Для прошивок One UI, HyperOS и ColorOS."
         }
       }
     }
@@ -344,6 +323,7 @@
       active_method: "hybrid",
       gms_block: false,
       pending_reboot: false,
+      safe_mode: false,
       has_font_fallback: true,
       oem_fonts: [],
       installed_packs: []
@@ -426,10 +406,10 @@
     document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
       el.placeholder = t(el.dataset.i18nPlaceholder);
     });
-    document.querySelectorAll("#langChoices .choice-pill").forEach(btn => {
+    document.querySelectorAll("#langChoices .chip").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.lang === state.lang);
     });
-    document.querySelectorAll("#dockChoices .choice-pill").forEach(btn => {
+    document.querySelectorAll("#dockChoices .chip").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.dock === state.dockPref);
     });
   }
@@ -443,7 +423,7 @@
   function setDockPosition(index, dragX = null) {
     const lens = document.getElementById("dockLens");
     if (dragX !== null) {
-      lens.style.transform = `translate3d(${dragX}px, 0, 0) scale(1.14, 1.2)`;
+      lens.style.transform = `translate3d(${dragX}px, 0, 0) scale(1.08, 1.12)`;
     } else {
       lens.style.transform = `translate3d(${index * 100}%, 0, 0) scale(1)`;
     }
@@ -475,8 +455,8 @@
 
     function getIndexFromClientX(clientX) {
       const rect = dock.getBoundingClientRect();
-      const innerLeft = rect.left + 5;
-      const innerWidth = rect.width - 10;
+      const innerLeft = rect.left + 4;
+      const innerWidth = rect.width - 8;
       const rel = Math.max(0, Math.min(innerWidth - 1, clientX - innerLeft));
       const slotW = innerWidth / 4;
       const idx = Math.min(3, Math.max(0, Math.floor(rel / slotW)));
@@ -594,6 +574,7 @@
 
     document.getElementById("gmsToggle").checked = Boolean(s.gms_block);
     document.getElementById("rebootBanner").classList.toggle("show", Boolean(s.pending_reboot));
+    document.getElementById("safeModeBanner").classList.toggle("show", Boolean(s.safe_mode));
 
     const dlCount = (s.installed_packs || []).length;
     const badge = document.getElementById("packsBadge");
@@ -612,14 +593,14 @@
       const m = methodMeta(id);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "method-card" + (s.active_method === id ? " selected" : "");
+      btn.className = "method-item" + (s.active_method === id ? " selected" : "");
       const isRec = s.recommended === id;
       btn.innerHTML = `
         <div class="method-top">
           <span class="method-name">${m.name}</span>
-          ${isRec ? `<span class="pill-badge rec">${t("recFull")}</span>` : ""}
+          ${isRec ? `<span class="tag accent">${t("recFull")}</span>` : ""}
         </div>
-        <span class="method-hint">${m.short}</span>
+        <span class="method-sub">${m.short}</span>
       `;
       btn.addEventListener("click", () => openMethodModal(id));
       grid.appendChild(btn);
@@ -685,17 +666,17 @@
       }
       state.localDownloads.forEach(file => {
         const card = document.createElement("div");
-        card.className = "pack-card";
+        card.className = "pack-item";
         card.innerHTML = `
-          <div class="pack-header">
+          <div class="pack-top">
             <div>
-              <div class="pack-title">${file.name}</div>
+              <div class="pack-name">${file.name}</div>
               <div class="pack-desc">${file.path}</div>
             </div>
-            <span class="pill-badge">${formatBytes(file.size)}</span>
+            <span class="tag">${formatBytes(file.size)}</span>
           </div>
-          <div class="pack-actions">
-            <span class="pack-meta">${t("localFontLabel")}</span>
+          <div class="pack-foot">
+            <span class="pack-size">${t("localFontLabel")}</span>
             <button class="btn btn-primary">${t("importApplyBtn")}</button>
           </div>
         `;
@@ -743,10 +724,10 @@
       const isBusy = state.busyPackId === pack.id;
 
       const card = document.createElement("div");
-      card.className = "pack-card" + (isActive ? " is-active" : "");
+      card.className = "pack-item" + (isActive ? " is-active" : "");
 
       const previewHtml = `
-        <div class="preview-box">
+        <div class="preview-strip">
           <img src="previews/${pack.id}.png" alt="${pack.name} preview"
                onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
           <span class="preview-fallback" style="display:none">${pack.name} • ${pack.tag}</span>
@@ -766,17 +747,17 @@
       }
 
       card.innerHTML = `
-        <div class="pack-header">
+        <div class="pack-top">
           <div>
-            <div class="pack-title">${pack.name}</div>
+            <div class="pack-name">${pack.name}</div>
             <div class="pack-desc">${pack.description}</div>
           </div>
-          <span class="pill-badge ${isActive ? "active" : ""}">${isActive ? t("activeTag") : pack.tag}</span>
+          <span class="tag ${isActive ? "good" : ""}">${isActive ? t("activeTag") : pack.tag}</span>
         </div>
         ${previewHtml}
-        <div class="pack-actions">
-          <span class="pack-meta">${installed ? t("savedPrefix") + " • " + formatBytes(installed.size) : pack.size}</span>
-          <div class="btn-group">${buttonsHtml}</div>
+        <div class="pack-foot">
+          <span class="pack-size">${installed ? t("savedPrefix") + " • " + formatBytes(installed.size) : pack.size}</span>
+          <div class="btn-row">${buttonsHtml}</div>
         </div>
       `;
 
@@ -839,10 +820,9 @@
     renderPacks();
   }
 
-  // Tabs inside Packs
-  document.querySelectorAll(".tab-btn").forEach(btn => {
+  document.querySelectorAll(".seg-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.activeTab = btn.dataset.tab;
       if (state.activeTab === "local") {
@@ -853,12 +833,10 @@
     });
   });
 
-  // Quick action shortcuts
   document.getElementById("goPacksBtn").addEventListener("click", () => switchPage("packs"));
   document.getElementById("goMethodsBtn").addEventListener("click", () => switchPage("methods"));
 
-  // Language & Dock Style choices
-  document.querySelectorAll("#langChoices .choice-pill").forEach(btn => {
+  document.querySelectorAll("#langChoices .chip").forEach(btn => {
     btn.addEventListener("click", () => {
       state.lang = btn.dataset.lang;
       localStorage.setItem("eh_lang", state.lang);
@@ -866,7 +844,7 @@
     });
   });
 
-  document.querySelectorAll("#dockChoices .choice-pill").forEach(btn => {
+  document.querySelectorAll("#dockChoices .chip").forEach(btn => {
     btn.addEventListener("click", () => {
       state.dockPref = btn.dataset.dock;
       localStorage.setItem("eh_dock", state.dockPref);
@@ -874,7 +852,6 @@
     });
   });
 
-  // Modal & Actions
   document.getElementById("modalCancelBtn").addEventListener("click", closeMethodModal);
   document.getElementById("modalApplyBtn").addEventListener("click", applyMethodSelection);
   document.getElementById("methodModal").addEventListener("click", e => {
@@ -884,6 +861,16 @@
   document.getElementById("refreshCatalogBtn").addEventListener("click", async () => {
     await loadCatalog(true);
     renderPacks();
+  });
+
+  document.getElementById("dismissSafeBtn").addEventListener("click", async () => {
+    if (!state.isRootWebUI) {
+      state.status.safe_mode = false;
+      renderHeader();
+      return;
+    }
+    await runTool(["clear_safe_mode"]);
+    await refreshStatus();
   });
 
   document.getElementById("gmsToggle").addEventListener("change", async e => {

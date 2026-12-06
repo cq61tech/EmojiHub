@@ -7,16 +7,16 @@
       "name": "Apple iOS",
       "tag": "CBDT",
       "description": "Apple Color Emoji converted to Android CBDT format.",
-      "size": "~45 MB",
-      "url": "https://github.com/samuelngs/apple-emoji-linux/releases/latest/download/AppleColorEmoji.ttf"
+      "size": "110.6 MB",
+      "url": "https://github.com/samuelngs/apple-emoji-ttf/releases/download/macos-26-20260722-484daf4e/AppleColorEmoji-Linux.ttf"
     },
     {
       "id": "fluent_win11",
       "name": "Windows 11 Fluent",
       "tag": "3D / CBDT",
       "description": "Microsoft Fluent 3D emoji set built for Android.",
-      "size": "~29 MB",
-      "url": "https://raw.githubusercontent.com/Magisk-Modules-Alt-Repo/FluentEmojiMagisk/main/system/fonts/NotoColorEmoji.ttf"
+      "size": "23.5 MB",
+      "url": "https://raw.githubusercontent.com/Magisk-Modules-Alt-Repo/FluentEmojiMagisk/main/system/fonts/fluent.ttf"
     },
     {
       "id": "oneui",

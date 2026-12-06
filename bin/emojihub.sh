@@ -37,6 +37,10 @@ json_escape() {
   printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/	/\\t/g' | tr -d '\r\n'
 }
 
+sh_sq() {
+  printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
 load_cfg() {
   ACTIVE_PACK="stock"
   ACTIVE_PACK_NAME="System Stock"
@@ -44,18 +48,18 @@ load_cfg() {
   GMS_BLOCK="0"
   PENDING_REBOOT="0"
   SAFE_MODE="0"
-  [ -f "$CFG" ] && . "$CFG"
+  [ -f "$CFG" ] && . "$CFG" 2>/dev/null
 }
 
 save_cfg() {
-  cat << CFG > "$CFG"
-ACTIVE_PACK=$ACTIVE_PACK
-ACTIVE_PACK_NAME=$ACTIVE_PACK_NAME
-ACTIVE_METHOD=$ACTIVE_METHOD
-GMS_BLOCK=$GMS_BLOCK
-PENDING_REBOOT=$PENDING_REBOOT
-SAFE_MODE=$SAFE_MODE
-CFG
+  {
+    printf "ACTIVE_PACK=%s\n" "$(sh_sq "$ACTIVE_PACK")"
+    printf "ACTIVE_PACK_NAME=%s\n" "$(sh_sq "$ACTIVE_PACK_NAME")"
+    printf "ACTIVE_METHOD=%s\n" "$(sh_sq "$ACTIVE_METHOD")"
+    printf "GMS_BLOCK=%s\n" "$(sh_sq "$GMS_BLOCK")"
+    printf "PENDING_REBOOT=%s\n" "$(sh_sq "$PENDING_REBOOT")"
+    printf "SAFE_MODE=%s\n" "$(sh_sq "$SAFE_MODE")"
+  } > "$CFG"
 }
 
 verify_ttf() {
@@ -109,31 +113,31 @@ detect_root_mgr() {
   fi
 }
 
+# Insert a separate <family lang="und-Zsye"> block above the stock emoji family
 patch_xml_prepend() {
   SRC="$1"
   DST="$2"
   [ -f "$SRC" ] || return 0
   mkdir -p "$(dirname "$DST")"
   run_awk '
-    /<font[^>]*>(NotoColorEmoji|SamsungColorEmoji|ColorUniEmoji|MiuiColorEmoji|VivoColorEmoji|HwColorEmoji)\.ttf<\/font>/ && !done {
+    /<family[^>]*lang="und-Zsye"/ && !done {
+      print "    <family lang=\"und-Zsye\">"
       print "        <font weight=\"400\" style=\"normal\">EmojiHub.ttf</font>"
+      print "    </family>"
       done = 1
     }
     { print }
-  ' "$SRC" > "$DST"
-  chmod 0644 "$DST"
-}
-
-patch_xml_replace() {
-  SRC="$1"
-  DST="$2"
-  [ -f "$SRC" ] || return 0
-  mkdir -p "$(dirname "$DST")"
-  sed -E 's/(NotoColorEmoji|SamsungColorEmoji|ColorUniEmoji|MiuiColorEmoji|VivoColorEmoji|HwColorEmoji)\.ttf/EmojiHub.ttf/g' "$SRC" > "$DST"
-  chmod 0644 "$DST"
+  ' "$SRC" > "$DST.tmp"
+  if [ -s "$DST.tmp" ] && grep -q '</familyset>' "$DST.tmp" && grep -q 'EmojiHub.ttf' "$DST.tmp"; then
+    mv "$DST.tmp" "$DST"
+    chmod 0644 "$DST"
+  else
+    rm -f "$DST.tmp"
+  fi
 }
 
 fix_perms() {
+  chown -R 0:0 "$MODDIR/system" 2>/dev/null
   find "$MODDIR/system" -type d -exec chmod 0755 {} \; 2>/dev/null
   find "$MODDIR/system" -type f -exec chmod 0644 {} \; 2>/dev/null
   if command -v chcon >/dev/null 2>&1; then
@@ -206,15 +210,13 @@ cmd_apply() {
 
   case "$METHOD" in
     hybrid)
-      cp "$TTF" "$MODDIR/system/fonts/EmojiHub.ttf"
+      # Android 15-17 font_fallback.xml already targets NotoColorEmoji.ttf;
+      # avoid duplicate font files and invalid XML entries.
       cp "$TTF" "$MODDIR/system/fonts/NotoColorEmoji.ttf"
-      [ -f /system/fonts/NotoColorEmojiFlags.ttf ] && cp "$TTF" "$MODDIR/system/fonts/NotoColorEmojiFlags.ttf"
-      patch_xml_prepend /system/etc/font_fallback.xml "$MODDIR/system/etc/font_fallback.xml"
-      patch_xml_prepend /system/etc/fonts.xml "$MODDIR/system/etc/fonts.xml"
+      rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
       ;;
     spoof)
       cp "$TTF" "$MODDIR/system/fonts/NotoColorEmoji.ttf"
-      [ -f /system/fonts/NotoColorEmojiFlags.ttf ] && cp "$TTF" "$MODDIR/system/fonts/NotoColorEmojiFlags.ttf"
       for item in $(detect_oem_fonts); do
         part="${item%%:*}"
         fname="${item#*:}"
@@ -230,11 +232,10 @@ cmd_apply() {
       cp "$TTF" "$MODDIR/system/fonts/EmojiHub.ttf"
       patch_xml_prepend /system/etc/font_fallback.xml "$MODDIR/system/etc/font_fallback.xml"
       patch_xml_prepend /system/etc/fonts.xml "$MODDIR/system/etc/fonts.xml"
+      rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
       ;;
     oem_deep)
-      cp "$TTF" "$MODDIR/system/fonts/EmojiHub.ttf"
       cp "$TTF" "$MODDIR/system/fonts/NotoColorEmoji.ttf"
-      [ -f /system/fonts/NotoColorEmojiFlags.ttf ] && cp "$TTF" "$MODDIR/system/fonts/NotoColorEmojiFlags.ttf"
       for item in $(detect_oem_fonts); do
         part="${item%%:*}"
         fname="${item#*:}"
@@ -245,12 +246,10 @@ cmd_apply() {
           cp "$TTF" "$MODDIR/system/fonts/$fname"
         fi
       done
-      patch_xml_replace /system/etc/font_fallback.xml "$MODDIR/system/etc/font_fallback.xml"
-      patch_xml_replace /system/etc/fonts.xml "$MODDIR/system/etc/fonts.xml"
       GMS_BLOCK="1"
       pm disable com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider >/dev/null 2>&1
       pm disable com.google.android.gms/com.google.android.gms.fonts.update.UpdateSchedulerService >/dev/null 2>&1
-      rm -rf /data/fonts/files/* 2>/dev/null
+      rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
       ;;
     *)
       echo "ERR:Unknown method $METHOD"
@@ -270,7 +269,7 @@ cmd_apply() {
 
 cmd_revert() {
   load_cfg
-  rm -rf "$MODDIR/system"
+  rm -rf "$MODDIR/system" /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
   ACTIVE_PACK="stock"
   ACTIVE_PACK_NAME="System Stock"
   PENDING_REBOOT="1"
@@ -293,7 +292,7 @@ cmd_toggle_gms() {
     GMS_BLOCK="1"
     pm disable com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider >/dev/null 2>&1
     pm disable com.google.android.gms/com.google.android.gms.fonts.update.UpdateSchedulerService >/dev/null 2>&1
-    rm -rf /data/fonts/files/* 2>/dev/null
+    rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
   else
     GMS_BLOCK="0"
     pm enable com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider >/dev/null 2>&1
@@ -308,7 +307,7 @@ cmd_clear_cache() {
   rm -rf /data/data/com.google.android.inputmethod.latin/files/emoji* 2>/dev/null
   rm -rf /data/data/com.facebook.katana/app_ras_blobs/FacebookEmoji.ttf 2>/dev/null
   rm -rf /data/data/com.facebook.orca/app_ras_blobs/FacebookEmoji.ttf 2>/dev/null
-  rm -rf /data/fonts/files/* 2>/dev/null
+  rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
   am force-stop com.google.android.inputmethod.latin >/dev/null 2>&1
   echo "OK:Cleared Gboard, Meta, and GMS font caches."
 }

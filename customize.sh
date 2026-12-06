@@ -19,7 +19,6 @@ if [ -n "$API" ] && [ "$API" -gt 37 ]; then
   ui_print "! Unverified SDK $API detected, continuing anyway."
 fi
 
-# Keep module Action-only in root managers
 rm -rf "$MODPATH/webroot" /data/adb/modules/EmojiHub/webroot
 
 DATA_DIR="/data/adb/emojihub"
@@ -40,16 +39,14 @@ for f in SamsungColorEmoji.ttf ColorUniEmoji.ttf MiuiColorEmoji.ttf VivoColorEmo
   fi
 done
 
-if [ ! -f "$DATA_DIR/config.env" ]; then
-  cat << CFG > "$DATA_DIR/config.env"
-ACTIVE_PACK=stock
-ACTIVE_PACK_NAME=System Stock
-ACTIVE_METHOD=$REC_METHOD
-GMS_BLOCK=0
-PENDING_REBOOT=0
-SAFE_MODE=0
+cat << CFG > "$DATA_DIR/config.env"
+ACTIVE_PACK='stock'
+ACTIVE_PACK_NAME='System Stock'
+ACTIVE_METHOD='$REC_METHOD'
+GMS_BLOCK='0'
+PENDING_REBOOT='0'
+SAFE_MODE='0'
 CFG
-fi
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/bin/emojihub.sh" 0 0 0755

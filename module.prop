@@ -1,6 +1,6 @@
 id=EmojiHub
 name=EmojiHub
-version=v0.0.4
-versionCode=4
+version=v0.0.5
+versionCode=5
 author=cq61tech
 description=Multi-pack emoji manager with AMOLED Frozen Glass WebUI and Android 10-17 (SDK 29-37) support for Magisk, KernelSU, and APatch.

@@ -20,20 +20,20 @@ get_sysui_pid() {
   done
 }
 
-# Mandatory hidden SystemUI crash-loop watchdog (5 consecutive restarts -> disable all features)
+# Hidden mandatory 5x SystemUI crash watchdog
 (
   LAST_PID=""
   CRASH_STREAK=0
   LAST_CHANGE=0
 
   while true; do
-    sleep 3
+    sleep 2
 
     ACTIVE_NOW=0
     [ -d "$MODDIR/system" ] && ACTIVE_NOW=1
     ACTIVE_METHOD="hybrid"
     GMS_BLOCK="0"
-    [ -f "$CFG" ] && . "$CFG"
+    [ -f "$CFG" ] && . "$CFG" 2>/dev/null
     [ "$GMS_BLOCK" = "1" ] && ACTIVE_NOW=1
 
     if [ "$ACTIVE_NOW" = "0" ]; then
@@ -59,17 +59,19 @@ get_sysui_pid() {
         CRASH_STREAK=1
       fi
 
+      echo "$(date): SystemUI PID changed -> $CUR_PID (streak $CRASH_STREAK/5)" >> "$DATA_DIR/crash.log"
+
       if [ "$CRASH_STREAK" -ge 5 ]; then
-        rm -rf "$MODDIR/system"
+        rm -rf "$MODDIR/system" /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
         pm enable com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider >/dev/null 2>&1
         pm enable com.google.android.gms/com.google.android.gms.fonts.update.UpdateSchedulerService >/dev/null 2>&1
         cat << SAFE > "$CFG"
-ACTIVE_PACK=stock
-ACTIVE_PACK_NAME=System Stock
-ACTIVE_METHOD=$ACTIVE_METHOD
-GMS_BLOCK=0
-PENDING_REBOOT=0
-SAFE_MODE=1
+ACTIVE_PACK='stock'
+ACTIVE_PACK_NAME='System Stock'
+ACTIVE_METHOD='$ACTIVE_METHOD'
+GMS_BLOCK='0'
+PENDING_REBOOT='0'
+SAFE_MODE='1'
 SAFE
         echo "0" > "$DATA_DIR/boot_count"
         echo "$(date): SystemUI restarted 5 times consecutively. All features disabled." >> "$DATA_DIR/crash.log"
@@ -88,17 +90,19 @@ while [ "$(getprop sys.boot_completed)" != "1" ]; do
   sleep 2
 done
 
-# Mark boot healthy
 echo "0" > "$DATA_DIR/boot_count"
 
 if [ -f "$CFG" ]; then
-  . "$CFG"
+  ACTIVE_PACK="stock"
+  GMS_BLOCK="0"
+  PENDING_REBOOT="0"
+  . "$CFG" 2>/dev/null
   if [ "$PENDING_REBOOT" = "1" ]; then
-    sed -i 's/^PENDING_REBOOT=.*/PENDING_REBOOT=0/' "$CFG" 2>/dev/null
+    sed -i "s/^PENDING_REBOOT=.*/PENDING_REBOOT='0'/" "$CFG" 2>/dev/null
   fi
   if [ "$GMS_BLOCK" = "1" ] && [ "$ACTIVE_PACK" != "stock" ]; then
     pm disable com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider >/dev/null 2>&1
     pm disable com.google.android.gms/com.google.android.gms.fonts.update.UpdateSchedulerService >/dev/null 2>&1
-    rm -rf /data/fonts/files/* 2>/dev/null
+    rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
   fi
 fi

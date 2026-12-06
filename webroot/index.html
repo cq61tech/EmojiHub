@@ -7,6 +7,12 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
   <main class="app">
     <header class="topbar">
       <div class="brand">
@@ -17,138 +23,282 @@
     </header>
 
     <div class="banner info" id="previewBanner">
-      <span>Browser preview mode. Open from KernelSU, APatch, or KsuWebUI to apply packs.</span>
+      <span data-i18n="previewBanner">Browser preview mode. Open from KernelSU, APatch, or KsuWebUI to apply packs.</span>
     </div>
 
     <div class="banner" id="rebootBanner">
-      <span>Changes staged. Reboot to load the new emoji font.</span>
-      <button class="btn btn-primary" id="rebootNowBtn">Reboot</button>
+      <span data-i18n="rebootBanner">Changes staged. Reboot to load the new emoji font.</span>
+      <button class="btn btn-primary" id="rebootNowBtn" data-i18n="rebootBtn">Reboot</button>
     </div>
 
-    <section class="glass-card">
-      <div class="section-head">
-        <div>
-          <div class="section-title">Live Emoji Preview</div>
-          <div class="section-sub">Shows what your device currently renders</div>
+    <!-- PAGE 1: HOME -->
+    <div class="page active" data-page="home">
+      <section class="glass-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title" data-i18n="liveTitle">Live Emoji Preview</div>
+            <div class="section-sub" data-i18n="liveSub">Shows what your device currently renders</div>
+          </div>
+          <span class="pill-badge active" id="activePackBadge">System Stock</span>
         </div>
-        <span class="pill-badge active" id="activePackBadge">System Stock</span>
-      </div>
 
-      <div class="emoji-strip" aria-label="12 test emojis">
-        <span class="emoji-cell">🥹</span>
-        <span class="emoji-cell">🫠</span>
-        <span class="emoji-cell">🫶</span>
-        <span class="emoji-cell">🔥</span>
-        <span class="emoji-cell">💀</span>
-        <span class="emoji-cell">🤡</span>
-        <span class="emoji-cell">🫡</span>
-        <span class="emoji-cell">🐦‍🔥</span>
-        <span class="emoji-cell">🍄‍🟫</span>
-        <span class="emoji-cell">🫩</span>
-        <span class="emoji-cell">👾</span>
-        <span class="emoji-cell">🪩</span>
-      </div>
-
-      <input
-        type="text"
-        class="test-input"
-        id="liveTestInput"
-        placeholder="Type or paste emojis here to test..."
-        autocomplete="off"
-      />
-
-      <div class="meta-row">
-        <div class="meta-chip">
-          <span class="meta-label">Android</span>
-          <span class="meta-value" id="metaAndroid">--</span>
+        <div class="emoji-strip" aria-label="12 test emojis">
+          <span class="emoji-cell">🥹</span>
+          <span class="emoji-cell">🫠</span>
+          <span class="emoji-cell">🫶</span>
+          <span class="emoji-cell">🔥</span>
+          <span class="emoji-cell">💀</span>
+          <span class="emoji-cell">🤡</span>
+          <span class="emoji-cell">🫡</span>
+          <span class="emoji-cell">🐦‍🔥</span>
+          <span class="emoji-cell">🍄‍🟫</span>
+          <span class="emoji-cell">🫩</span>
+          <span class="emoji-cell">👾</span>
+          <span class="emoji-cell">🪩</span>
         </div>
-        <div class="meta-chip">
-          <span class="meta-label">Method</span>
-          <span class="meta-value" id="metaMethod">--</span>
-        </div>
-        <div class="meta-chip">
-          <span class="meta-label">Font Stack</span>
-          <span class="meta-value" id="metaStack">--</span>
-        </div>
-      </div>
-    </section>
 
-    <section class="glass-card">
-      <div class="section-head">
-        <div>
-          <div class="section-title">Install Method</div>
-          <div class="section-sub">Tap any method to inspect and apply</div>
+        <input
+          type="text"
+          class="test-input"
+          id="liveTestInput"
+          data-i18n-placeholder="testPlaceholder"
+          placeholder="Type or paste emojis here to test..."
+          autocomplete="off"
+        />
+
+        <div class="meta-row">
+          <div class="meta-chip">
+            <span class="meta-label" data-i18n="metaAndroid">Android</span>
+            <span class="meta-value" id="metaAndroid">--</span>
+          </div>
+          <div class="meta-chip">
+            <span class="meta-label" data-i18n="metaMethod">Method</span>
+            <span class="meta-value" id="metaMethod">--</span>
+          </div>
+          <div class="meta-chip">
+            <span class="meta-label" data-i18n="metaStack">Font Stack</span>
+            <span class="meta-value" id="metaStack">--</span>
+          </div>
         </div>
-      </div>
-      <div class="method-grid" id="methodGrid"></div>
-    </section>
+      </section>
 
-    <section class="glass-card">
-      <div class="section-head">
-        <div>
-          <div class="section-title">Emoji Packs</div>
-          <div class="section-sub">Download on demand or import from /Download</div>
+      <section class="glass-card">
+        <div class="section-head" style="margin-bottom:6px">
+          <div>
+            <div class="section-title" data-i18n="quickTitle">Quick Actions</div>
+            <div class="section-sub" data-i18n="quickSub">Fast jumps without scrolling</div>
+          </div>
         </div>
-        <button class="btn btn-ghost" id="refreshCatalogBtn">Sync</button>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="catalog">Catalog</button>
-        <button class="tab-btn" data-tab="downloaded">Downloaded</button>
-        <button class="tab-btn" data-tab="local">Local .ttf</button>
-      </div>
-
-      <div class="pack-list" id="packList"></div>
-    </section>
-
-    <section class="glass-card">
-      <div class="section-head">
-        <div>
-          <div class="section-title">Maintenance</div>
-          <div class="section-sub">Cache fixes and stock recovery</div>
+        <div class="tool-row">
+          <div>
+            <div class="tool-title" data-i18n="browsePacksTitle">Browse Emoji Packs</div>
+            <div class="tool-sub" data-i18n="browsePacksSub">Download from catalog or import local .ttf</div>
+          </div>
+          <button class="btn btn-primary" id="goPacksBtn" data-i18n="openBtn">Open</button>
         </div>
-      </div>
-
-      <div class="tool-row">
-        <div>
-          <div class="tool-title">Block GMS Font Updates</div>
-          <div class="tool-sub">Stops Play Services from reverting emojis in /data/fonts</div>
+        <div class="tool-row">
+          <div>
+            <div class="tool-title" data-i18n="checkMethodTitle">Install Method</div>
+            <div class="tool-sub" id="quickMethodHint">--</div>
+          </div>
+          <button class="btn" id="goMethodsBtn" data-i18n="changeBtn">Change</button>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="gmsToggle" />
-          <span class="slider"></span>
-        </label>
-      </div>
+      </section>
+    </div>
 
-      <div class="tool-row">
-        <div>
-          <div class="tool-title">Clear Emoji Caches</div>
-          <div class="tool-sub">Resets Gboard, Facebook/Messenger, and /data/fonts cache</div>
+    <!-- PAGE 2: PACKS -->
+    <div class="page" data-page="packs">
+      <section class="glass-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title" data-i18n="packsTitle">Emoji Packs</div>
+            <div class="section-sub" data-i18n="packsSub">Download on demand or import from /Download</div>
+          </div>
+          <button class="btn btn-ghost" id="refreshCatalogBtn" data-i18n="syncBtn">Sync</button>
         </div>
-        <button class="btn" id="clearCacheBtn">Clean</button>
-      </div>
 
-      <div class="tool-row">
-        <div>
-          <div class="tool-title">Revert to System Stock</div>
-          <div class="tool-sub">Removes active overlay and restores default ROM emojis</div>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="catalog" data-i18n="tabCatalog">Catalog</button>
+          <button class="tab-btn" data-tab="downloaded" data-i18n="tabDownloaded">Downloaded</button>
+          <button class="tab-btn" data-tab="local" data-i18n="tabLocal">Local .ttf</button>
         </div>
-        <button class="btn btn-danger" id="revertBtn">Revert</button>
-      </div>
-    </section>
+
+        <div class="pack-list" id="packList"></div>
+      </section>
+    </div>
+
+    <!-- PAGE 3: METHODS -->
+    <div class="page" data-page="methods">
+      <section class="glass-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title" data-i18n="methodsTitle">Install Method</div>
+            <div class="section-sub" data-i18n="methodsSub">Tap any method to inspect and apply</div>
+          </div>
+        </div>
+        <div class="method-grid" id="methodGrid"></div>
+      </section>
+
+      <section class="glass-card">
+        <div class="section-head" style="margin-bottom:6px">
+          <div>
+            <div class="section-title" data-i18n="detectedTitle">Detected System Environment</div>
+            <div class="section-sub" data-i18n="detectedSub">Used to pick the recommended method</div>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-title" data-i18n="oemFontsLabel">OEM Emoji Fonts</div>
+          <span class="pill-badge" id="oemFontsValue">None</span>
+        </div>
+        <div class="tool-row">
+          <div class="tool-title" data-i18n="recommendedLabel">Recommended</div>
+          <span class="pill-badge rec" id="recommendedValue">--</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 4: SETTINGS & CREDITS -->
+    <div class="page" data-page="settings">
+      <section class="glass-card">
+        <div class="section-head" style="margin-bottom:6px">
+          <div>
+            <div class="section-title" data-i18n="prefTitle">Appearance &amp; Language</div>
+            <div class="section-sub" data-i18n="prefSub">Interface language and dock effect</div>
+          </div>
+        </div>
+
+        <div class="tool-row" style="flex-direction:column; align-items:flex-start;">
+          <div class="tool-title" data-i18n="langLabel">Language</div>
+          <div class="choice-row" id="langChoices">
+            <button type="button" class="choice-pill" data-lang="en">English</button>
+            <button type="button" class="choice-pill" data-lang="tr">Türkçe</button>
+            <button type="button" class="choice-pill" data-lang="ru">Русский</button>
+          </div>
+        </div>
+
+        <div class="tool-row" style="flex-direction:column; align-items:flex-start;">
+          <div>
+            <div class="tool-title" data-i18n="dockStyleLabel">Dock Style</div>
+            <div class="tool-sub" data-i18n="dockStyleSub">Auto uses Classic Blur on Android 10–11</div>
+          </div>
+          <div class="choice-row" id="dockChoices">
+            <button type="button" class="choice-pill" data-dock="auto" data-i18n="dockAuto">Auto</button>
+            <button type="button" class="choice-pill" data-dock="liquid" data-i18n="dockLiquid">Liquid Glass</button>
+            <button type="button" class="choice-pill" data-dock="classic" data-i18n="dockClassic">Classic Blur</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="section-head" style="margin-bottom:6px">
+          <div>
+            <div class="section-title" data-i18n="maintTitle">Maintenance</div>
+            <div class="section-sub" data-i18n="maintSub">Cache fixes and stock recovery</div>
+          </div>
+        </div>
+
+        <div class="tool-row">
+          <div>
+            <div class="tool-title" data-i18n="gmsTitle">Block GMS Font Updates</div>
+            <div class="tool-sub" data-i18n="gmsSub">Stops Play Services from reverting emojis in /data/fonts</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="gmsToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="tool-row">
+          <div>
+            <div class="tool-title" data-i18n="cacheTitle">Clear Emoji Caches</div>
+            <div class="tool-sub" data-i18n="cacheSub">Resets Gboard, Facebook/Messenger, and /data/fonts cache</div>
+          </div>
+          <button class="btn" id="clearCacheBtn" data-i18n="cleanBtn">Clean</button>
+        </div>
+
+        <div class="tool-row">
+          <div>
+            <div class="tool-title" data-i18n="revertTitle">Revert to System Stock</div>
+            <div class="tool-sub" data-i18n="revertSub">Removes active overlay and restores default ROM emojis</div>
+          </div>
+          <button class="btn btn-danger" id="revertBtn" data-i18n="revertBtn">Revert</button>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="section-head" style="margin-bottom:6px">
+          <div>
+            <div class="section-title" data-i18n="creditsTitle">Credits &amp; About</div>
+            <div class="section-sub" data-i18n="creditsSub">Open-source module &amp; upstream font projects</div>
+          </div>
+          <span class="pill-badge">v0.0.3</span>
+        </div>
+
+        <div class="tool-row">
+          <div>
+            <div class="tool-title" data-i18n="devLabel">Developer</div>
+            <div class="tool-sub">cq61tech • MIT License</div>
+          </div>
+          <a class="credit-link" href="https://github.com/cq61tech/EmojiHub" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+
+        <div class="tool-row">
+          <div>
+            <div class="tool-title" data-i18n="upstreamLabel">Emoji Font Sources</div>
+            <div class="tool-sub" data-i18n="upstreamSub">apple-emoji-linux, Google Noto, Twemoji, Blobmoji, OpenMoji, Tossface, One UI &amp; Fluent community builds</div>
+          </div>
+        </div>
+
+        <div class="tool-row">
+          <div>
+            <div class="tool-title" data-i18n="webuiLabel">WebUI Ecosystem</div>
+            <div class="tool-sub">KernelSU, APatch, KsuWebUIStandalone &amp; MMRL</div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
+  <!-- FLOATING LIQUID GLASS DOCK -->
+  <nav class="dock-wrap" aria-label="Main navigation">
+    <div class="dock" id="floatingDock">
+      <div class="dock-lens" id="dockLens"></div>
+
+      <button type="button" class="dock-item active" data-nav="home" data-index="0">
+        <svg viewBox="0 0 24 24"><path d="M12 3.2 3 10.6V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.4L12 3.2z"/></svg>
+        <span class="dock-label" data-i18n="navHome">Home</span>
+      </button>
+
+      <button type="button" class="dock-item" data-nav="packs" data-index="1">
+        <span class="dock-badge" id="packsBadge">0</span>
+        <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg>
+        <span class="dock-label" data-i18n="navPacks">Packs</span>
+      </button>
+
+      <button type="button" class="dock-item" data-nav="methods" data-index="2">
+        <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zm0 8.2L4.2 6.3 2 7.4l10 5 10-5-2.2-1.1-7.8 3.9zm0 4.6L4.2 10.9 2 12l10 5 10-5-2.2-1.1-7.8 3.9zm0 4.6L4.2 15.5 2 16.6l10 5 10-5-2.2-1.1-7.8 3.9z"/></svg>
+        <span class="dock-label" data-i18n="navMethods">Methods</span>
+      </button>
+
+      <button type="button" class="dock-item" data-nav="settings" data-index="3">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.84a.5.5 0 0 0 .49-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+        <span class="dock-label" data-i18n="navSettings">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- METHOD MODAL -->
   <div class="modal-backdrop" id="methodModal" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="section-head" style="margin-bottom:0">
         <div class="modal-title" id="modalTitle">Method</div>
-        <span class="pill-badge rec" id="modalRecBadge" style="display:none">Recommended</span>
+        <span class="pill-badge rec" id="modalRecBadge" style="display:none" data-i18n="recFull">Recommended</span>
       </div>
       <p class="modal-body" id="modalBody"></p>
       <div class="modal-note" id="modalNote"></div>
       <div class="modal-actions">
-        <button class="btn btn-ghost" id="modalCancelBtn">Cancel</button>
-        <button class="btn btn-primary" id="modalApplyBtn">Apply</button>
+        <button class="btn btn-ghost" id="modalCancelBtn" data-i18n="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="modalApplyBtn" data-i18n="applyBtn">Apply</button>
       </div>
     </div>
   </div>

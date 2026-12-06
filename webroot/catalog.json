@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "updated": "2026-12-06",
+  "packs": [
+    {
+      "id": "apple_ios",
+      "name": "Apple iOS",
+      "tag": "CBDT",
+      "description": "Apple Color Emoji converted to Android CBDT format.",
+      "size": "~45 MB",
+      "url": "https://github.com/samuelngs/apple-emoji-linux/releases/latest/download/AppleColorEmoji.ttf"
+    },
+    {
+      "id": "fluent_win11",
+      "name": "Windows 11 Fluent",
+      "tag": "3D / CBDT",
+      "description": "Microsoft Fluent 3D emoji set built for Android.",
+      "size": "~29 MB",
+      "url": "https://raw.githubusercontent.com/Magisk-Modules-Alt-Repo/FluentEmojiMagisk/main/system/fonts/NotoColorEmoji.ttf"
+    },
+    {
+      "id": "oneui",
+      "name": "Samsung One UI",
+      "tag": "CBDT",
+      "description": "Samsung One UI 7/8 emoji style for AOSP and other ROMs.",
+      "size": "~16 MB",
+      "url": "https://raw.githubusercontent.com/AloozChips/OneUIEmojiPack/main/system/fonts/NotoColorEmoji.ttf"
+    },
+    {
+      "id": "twemoji",
+      "name": "Twemoji (Twitter / X)",
+      "tag": "Flat / CBDT",
+      "description": "Clean flat Twemoji build packaged in Android CBDT format.",
+      "size": "~9 MB",
+      "url": "https://raw.githubusercontent.com/Magisk-Modules-Alt-Repo/ttf-twemoji/main/system/fonts/NotoColorEmoji.ttf"
+    },
+    {
+      "id": "noto_latest",
+      "name": "Google Noto (Latest)",
+      "tag": "CBDT",
+      "description": "Upstream Google Noto Color Emoji with the newest Unicode glyphs.",
+      "size": "~11 MB",
+      "url": "https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf"
+    },
+    {
+      "id": "noto_colrv1",
+      "name": "Google Noto COLRv1",
+      "tag": "Vector",
+      "description": "Sharp vector COLRv1 build. Smaller footprint, Android 13+ ideal.",
+      "size": "~5 MB",
+      "url": "https://github.com/googlefonts/noto-emoji/raw/main/fonts/Noto-COLRv1.ttf"
+    },
+    {
+      "id": "blobmoji",
+      "name": "Blobmoji",
+      "tag": "Classic",
+      "description": "Android 7 blob emojis extended to modern Unicode releases.",
+      "size": "~12 MB",
+      "url": "https://github.com/C1710/blobmoji/releases/download/v15.0/Blobmoji.ttf"
+    },
+    {
+      "id": "openmoji",
+      "name": "OpenMoji",
+      "tag": "Outlined",
+      "description": "Open-source hand-drawn color emojis with bold outlines.",
+      "size": "~10 MB",
+      "url": "https://github.com/hfg-gmuend/openmoji/raw/master/font/OpenMoji-color-cbdt/OpenMoji-color-cbdt.ttf"
+    },
+    {
+      "id": "tossface",
+      "name": "Tossface",
+      "tag": "Minimal",
+      "description": "Minimal geometric emoji typeface designed by Toss.",
+      "size": "~4 MB",
+      "url": "https://github.com/toss/tossface/releases/latest/download/TossFaceFontMac.ttf"
+    }
+  ]
+}

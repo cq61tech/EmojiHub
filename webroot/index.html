@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EmojiHub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>EmojiHub</h1>
+        <p id="deviceLine">Detecting device...</p>
+      </div>
+      <span class="pill-badge" id="rootBadge">Root</span>
+    </header>
+
+    <div class="banner info" id="previewBanner">
+      <span>Browser preview mode. Open from KernelSU, APatch, or KsuWebUI to apply packs.</span>
+    </div>
+
+    <div class="banner" id="rebootBanner">
+      <span>Changes staged. Reboot to load the new emoji font.</span>
+      <button class="btn btn-primary" id="rebootNowBtn">Reboot</button>
+    </div>
+
+    <section class="glass-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Live Emoji Preview</div>
+          <div class="section-sub">Shows what your device currently renders</div>
+        </div>
+        <span class="pill-badge active" id="activePackBadge">System Stock</span>
+      </div>
+
+      <div class="emoji-strip" aria-label="12 test emojis">
+        <span class="emoji-cell">🥹</span>
+        <span class="emoji-cell">🫠</span>
+        <span class="emoji-cell">🫶</span>
+        <span class="emoji-cell">🔥</span>
+        <span class="emoji-cell">💀</span>
+        <span class="emoji-cell">🤡</span>
+        <span class="emoji-cell">🫡</span>
+        <span class="emoji-cell">🐦‍🔥</span>
+        <span class="emoji-cell">🍄‍🟫</span>
+        <span class="emoji-cell">🫩</span>
+        <span class="emoji-cell">👾</span>
+        <span class="emoji-cell">🪩</span>
+      </div>
+
+      <input
+        type="text"
+        class="test-input"
+        id="liveTestInput"
+        placeholder="Type or paste emojis here to test..."
+        autocomplete="off"
+      />
+
+      <div class="meta-row">
+        <div class="meta-chip">
+          <span class="meta-label">Android</span>
+          <span class="meta-value" id="metaAndroid">--</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">Method</span>
+          <span class="meta-value" id="metaMethod">--</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">Font Stack</span>
+          <span class="meta-value" id="metaStack">--</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Install Method</div>
+          <div class="section-sub">Tap any method to inspect and apply</div>
+        </div>
+      </div>
+      <div class="method-grid" id="methodGrid"></div>
+    </section>
+
+    <section class="glass-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Emoji Packs</div>
+          <div class="section-sub">Download on demand or import from /Download</div>
+        </div>
+        <button class="btn btn-ghost" id="refreshCatalogBtn">Sync</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="catalog">Catalog</button>
+        <button class="tab-btn" data-tab="downloaded">Downloaded</button>
+        <button class="tab-btn" data-tab="local">Local .ttf</button>
+      </div>
+
+      <div class="pack-list" id="packList"></div>
+    </section>
+
+    <section class="glass-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Maintenance</div>
+          <div class="section-sub">Cache fixes and stock recovery</div>
+        </div>
+      </div>
+
+      <div class="tool-row">
+        <div>
+          <div class="tool-title">Block GMS Font Updates</div>
+          <div class="tool-sub">Stops Play Services from reverting emojis in /data/fonts</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="gmsToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="tool-row">
+        <div>
+          <div class="tool-title">Clear Emoji Caches</div>
+          <div class="tool-sub">Resets Gboard, Facebook/Messenger, and /data/fonts cache</div>
+        </div>
+        <button class="btn" id="clearCacheBtn">Clean</button>
+      </div>
+
+      <div class="tool-row">
+        <div>
+          <div class="tool-title">Revert to System Stock</div>
+          <div class="tool-sub">Removes active overlay and restores default ROM emojis</div>
+        </div>
+        <button class="btn btn-danger" id="revertBtn">Revert</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="methodModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="section-head" style="margin-bottom:0">
+        <div class="modal-title" id="modalTitle">Method</div>
+        <span class="pill-badge rec" id="modalRecBadge" style="display:none">Recommended</span>
+      </div>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-note" id="modalNote"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="modalApplyBtn">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

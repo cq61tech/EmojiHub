@@ -39,16 +39,16 @@
       "name": "Google Noto (Latest)",
       "tag": "CBDT",
       "description": "Upstream Google Noto Color Emoji with the newest Unicode glyphs.",
-      "size": "~11 MB",
-      "url": "https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf"
+      "size": "24.2 MB",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notocoloremoji/NotoColorEmoji-Regular.ttf"
     },
     {
       "id": "noto_colrv1",
       "name": "Google Noto COLRv1",
       "tag": "Vector",
       "description": "Sharp vector COLRv1 build. Smaller footprint, Android 13+ ideal.",
-      "size": "~5 MB",
-      "url": "https://github.com/googlefonts/noto-emoji/raw/main/fonts/Noto-COLRv1.ttf"
+      "size": "4.8 MB",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/2D/fonts/Noto-COLRv1.ttf"
     },
     {
       "id": "blobmoji",

@@ -2,7 +2,7 @@
 
 # 🎨 EmojiHub
 
-**Systemless emoji manager with a built-in WebUI for Android 10–17**
+Systemless emoji manager with a built-in WebUI for Android 10-17.
 
 [![Release](https://img.shields.io/github/v/release/cq61tech/EmojiHub?style=flat-square&color=0d84ff)](https://github.com/cq61tech/EmojiHub/releases/latest)
 [![Android](https://img.shields.io/badge/Android-10--17%20(SDK%2029--37)-3ddc84?style=flat-square&logo=android&logoColor=white)](#compatibility)
@@ -11,95 +11,75 @@
 
 </div>
 
-EmojiHub lets you download, switch, and manage system emoji fonts directly from your root manager's **Action** button — no reflashing a separate ZIP every time you want to try a different emoji set.
+EmojiHub lets you download, swap, and manage system emoji fonts straight from your root manager's **Action** button. You don't have to flash a different zip every time you want to change emojis.
 
-Font files aren't bundled inside the module ZIP, so the flashable package stays tiny and packs are pulled on demand into `/data/adb/emojihub/packs`.
+Fonts aren't bundled inside the module zip, so the installer stays small. Packs download on demand to `/data/adb/emojihub/packs` whenever you pick one.
 
----
+## ✨ What it does
 
-## ✨ Features
+- Download and switch between 9 emoji packs right from the WebUI.
+- Import your own `.ttf` emoji fonts from `/sdcard/Download` using the **Local .ttf** tab.
+- Background downloader with live percentage, MB counter, and a cancel button.
+- 4 install methods covering Android 10-14 (`fonts.xml`), Android 15-17 (`font_fallback.xml`), and OEM ROMs (One UI, HyperOS, ColorOS, etc.).
+- Automatically syncs changes to `meta-overlayfs` / `meta-overlayfsx` images on KernelSU, and falls back to a `post-mount.sh` bind-mount if no metamodule is installed.
+- Blocks Play Services font overrides and clears `/data/fonts`, `Noto_COLR_Emoji_Compat`, Gboard, and Meta app caches.
+- Built-in crash guard: if SystemUI restarts 5 times in a row, the overlay disables itself so you don't end up in a bootloop.
+- AMOLED dark WebUI with Liquid Glass / Classic Blur dock options, an emoji test box, and English, Turkish, and Russian languages.
 
-- **On-demand pack catalog** — download and switch between Apple iOS, Windows 11 Fluent, Samsung One UI, Twemoji, Google Noto (CBDT & COLRv1), Blobmoji, OpenMoji, and Tossface straight from the WebUI.
-- **Local `.ttf` import** — drop any valid `.ttf` emoji font into `/sdcard/Download` and import it from the **Local .ttf** tab.
-- **Live download progress** — background downloads with real-time percentage, transferred MB counter, and cancel support.
-- **4 install methods** — handles legacy `fonts.xml` (Android 10–14), newer `font_fallback.xml` (Android 15–17), and OEM font paths (One UI, HyperOS, ColorOS, etc.).
-- **KernelSU metamodule sync + fallback** — automatically mirrors changes into active `meta-overlayfs` / `meta-overlayfsx` images on apply or revert, and falls back to a `post-mount.sh` bind-mount if no metamodule is installed.
-- **GMS & Gboard cache cleanup** — blocks Play Services font overrides and clears `/data/fonts`, `Noto_COLR_Emoji_Compat`, Gboard, and Meta app emoji caches.
-- **Built-in crash guard** — if SystemUI restarts 5 times in a row, the active overlay disables itself automatically so you don't get stuck in a bootloop.
-- **WebUI extras** — AMOLED dark interface with Liquid Glass / Classic Blur dock modes, live emoji test box, and English / Turkish / Russian UI support.
-
----
-
-## 📦 Included Catalog
+## 📦 Available Packs
 
 | Pack | Format | Notes |
 | --- | --- | --- |
-| **Apple iOS** | CBDT | Latest iOS emoji set packaged for Android |
-| **Windows 11 Fluent** | 3D / CBDT | Microsoft Fluent 3D emoji build |
-| **Samsung One UI** | CBDT | One UI 7/8 emoji style for AOSP & other ROMs |
-| **Twemoji (Twitter / X)** | Flat / CBDT | Clean flat vector-style build |
-| **Google Noto (Latest)** | CBDT | Upstream Noto Color Emoji with latest Unicode glyphs |
-| **Google Noto COLRv1** | COLRv1 | Vector build with smaller footprint (Android 13+) |
-| **Blobmoji** | CBDT | Classic Android blob emojis |
-| **OpenMoji** | CBDT | Open-source outlined emoji set |
-| **Tossface** | CBDT | Minimal flat emoji set |
+| Apple iOS | CBDT | Latest iOS emojis built for Android |
+| Windows 11 Fluent | 3D / CBDT | Microsoft Fluent 3D set |
+| Samsung One UI | CBDT | One UI 7/8 style for AOSP and other ROMs |
+| Twemoji (Twitter / X) | Flat / CBDT | Flat Twemoji build |
+| Google Noto (Latest) | CBDT | Upstream Noto Color Emoji |
+| Google Noto COLRv1 | COLRv1 | Smaller vector build (Android 13+) |
+| Blobmoji | CBDT | Classic Android blobs |
+| OpenMoji | CBDT | Open-source outlined emojis |
+| Tossface | CBDT | Flat minimal set |
 
-> You can also refresh the catalog without updating the module using the **Sync** button in the Packs tab.
-
----
+You can hit **Sync** in the Packs tab anytime to fetch catalog updates without updating the module.
 
 ## 🛠️ Install Methods
 
-EmojiHub detects your Android SDK, font XML layout, and OEM emoji files automatically, then marks the recommended method in the **Methods** tab:
+EmojiHub checks your SDK version, font XML setup, and OEM font files automatically and marks the best option for your device in the **Methods** tab:
 
-- **Hybrid Fallback** *(Default on Android 15–17 / SDK 35–37)* — Replaces `NotoColorEmoji.ttf` for `font_fallback.xml` stacks, clears GMS/Gboard caches, syncs metamodule images, and uses `post-mount.sh` bind-mount if no metamodule is present.
-- **Direct Spoof** *(Best for Android 10–14 & strict DenyList setups)* — Replaces the stock emoji path directly without modifying any XML files.
-- **Safe Prepend** — Leaves stock `NotoColorEmoji.ttf` untouched and prepends `EmojiHub.ttf` in XML fallback order so missing glyphs fall back cleanly. Requires Magisk or a KernelSU metamodule.
-- **OEM Deep** *(One UI, HyperOS, ColorOS, etc.)* — Maps OEM-specific font names (`SamsungColorEmoji.ttf`, `ColorUniEmoji.ttf`, `MiuiColorEmoji.ttf`, `VivoColorEmoji.ttf`, `HwColorEmoji.ttf`) across `/system` and `/product` and enables GMS font update blocking.
+- **Hybrid Fallback (Android 15-17 / SDK 35-37):** Replaces `NotoColorEmoji.ttf` for `font_fallback.xml` ROMs, wipes GMS/Gboard caches, syncs metamodule images, and uses `post-mount.sh` bind-mount if needed.
+- **Direct Spoof (Android 10-14 & DenyList):** Replaces the system emoji font path directly without touching XML files.
+- **Safe Prepend:** Keeps stock `NotoColorEmoji.ttf` untouched and puts `EmojiHub.ttf` first in XML order so missing emojis fall back to stock. Needs Magisk or a KernelSU metamodule.
+- **OEM Deep (One UI, HyperOS, ColorOS, etc.):** Replaces OEM font names (`SamsungColorEmoji.ttf`, `ColorUniEmoji.ttf`, `MiuiColorEmoji.ttf`, `VivoColorEmoji.ttf`, `HwColorEmoji.ttf`) in `/system` and `/product` and turns on GMS font blocking.
 
----
+## 📲 How to install
 
-## 📲 Installation
+1. Download the latest `EmojiHub-vX.X.X.zip` from [Releases](https://github.com/cq61tech/EmojiHub/releases/latest).
+2. Flash it in Magisk, KernelSU, or APatch and reboot.
+3. Open your root manager and tap **Action** on EmojiHub (or open the WebUI via KsuWebUI / MMRL).
+4. Download any pack, tap **Apply**, and reboot once.
 
-1. Grab the latest `EmojiHub-vX.X.X.zip` from [Releases](https://github.com/cq61tech/EmojiHub/releases/latest).
-2. Flash it in **Magisk**, **KernelSU**, or **APatch** and reboot.
-3. Open your root manager, find **EmojiHub**, and tap **Action** (or open its WebUI via KsuWebUI / MMRL).
-4. Download a pack, hit **Apply**, and reboot once.
+Flashing an update keeps your downloaded fonts in `/data/adb/emojihub/packs` and restores your active pack automatically.
 
-Updating to a newer version keeps your downloaded packs in `/data/adb/emojihub/packs` and restores your active pack automatically during flash.
+## ⚠️ KernelSU & SuSFS Users (Read This)
 
----
+If your emojis don't change after rebooting (or only change in your keyboard while other apps still show stock emojis), your mount is probably being unmounted from normal apps:
 
-## ⚠️ Important: KernelSU & SuSFS Users
-
-If your emojis stay stock after rebooting — or only change inside your keyboard while regular apps still show stock emojis — it is almost always caused by mount hiding:
-
-1. **KernelSU (`Unmount modules by default`):**  
-   Open **KernelSU → Settings** and turn **OFF** `Unmount modules by default`, then reboot. Keep unmount enabled manually (via Custom profile) only for banking or root-checking apps that actually need it.
-2. **SuSFS (`susfs4ksu`):**  
-   If `auto_try_umount=1` is set in `/data/adb/susfs4ksu/config.sh`, SuSFS unmounts the font for every non-root app. Change it to `auto_try_umount=0` (or toggle it in the SuSFS WebUI) and reboot. EmojiHub's Home screen checks this file and flags it in red if it's still enabled.
-3. **OverlayFS Metamodules:**  
-   On newer KernelSU builds, `meta-overlayfs` or `meta-overlayfsx` is recommended for systemless mounts. EmojiHub syncs the metamodule image automatically when you apply or revert a pack.
-4. **Gboard still showing Google emojis:**  
-   Open **EmojiHub → Settings**, turn on **Block GMS Font Updates**, tap **Clear Emoji Caches** (wipes `Noto_COLR_Emoji_Compat` and Gboard's cache), and reopen Gboard.
-
----
+1. **KernelSU (`Unmount modules by default`):** Go to KernelSU Settings and turn **OFF** `Unmount modules by default`, then reboot. Only enable unmount manually (Custom profile) for banking or root-detecting apps.
+2. **SuSFS (`susfs4ksu`):** Check `/data/adb/susfs4ksu/config.sh` (or SuSFS WebUI) and make sure `auto_try_umount=0` is set, then reboot. If it's set to `1`, SuSFS unmounts the font for every non-root app. EmojiHub checks this on the Home screen and highlights it in red if it's still on.
+3. **OverlayFS Metamodule:** On newer KernelSU versions, using `meta-overlayfs` or `meta-overlayfsx` is recommended. EmojiHub auto-syncs the metamodule image whenever you apply or revert a pack.
+4. **Gboard sticking to default emojis:** Go to EmojiHub Settings, enable **Block GMS Font Updates**, and tap **Clear Emoji Caches** to delete `Noto_COLR_Emoji_Compat` and Gboard's cache.
 
 ## 📱 Compatibility
 
-- **Android:** 10 to 17 (SDK 29–37)
-- **Root managers:** Magisk, KernelSU, KernelSU Next, APatch
-- **ROMs:** AOSP, Pixel, Evolution X, LineageOS, crDroid, One UI, HyperOS, ColorOS, and other OEM skins
-
----
+- Android 10 to 17 (SDK 29-37)
+- Magisk, KernelSU, KernelSU Next, APatch
+- AOSP, Pixel, Evolution X, LineageOS, crDroid, One UI, HyperOS, ColorOS, and other ROMs
 
 ## 🙏 Credits
 
-- Upstream font builds and maintainers: `apple-emoji-linux`, Google Noto, Twemoji, Blobmoji, OpenMoji, Tossface, Samsung One UI & Windows Fluent community builds.
-- WebUI bridge: KernelSU WebUI / KsuWebUI / MMRL.
-
----
+- Font builds: `apple-emoji-linux`, Google Noto, Twemoji, Blobmoji, OpenMoji, Tossface, Samsung One UI & Windows Fluent community builds
+- WebUI: KernelSU WebUI / KsuWebUI / MMRL
 
 ## 📄 License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE)

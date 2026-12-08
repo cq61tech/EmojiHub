@@ -458,7 +458,7 @@ cmd_download_progress() {
       case "$TOTAL" in ''|*[!0-9]*) TOTAL=0 ;; esac
     fi
     if [ "$TOTAL" -gt 0 ]; then
-      PCT=$((DL_BYTES * 100 / TOTAL))
+      if [ "$TOTAL" -ge 1024 ]; then PCT=$(( (DL_BYTES / 1024) * 100 / (TOTAL / 1024) )); else PCT=$((DL_BYTES * 100 / TOTAL)); fi; [ "$PCT" -lt 0 ] && PCT=0
       [ "$PCT" -gt 99 ] && PCT=99
     fi
   elif [ "$DL_STATUS" = "done" ]; then

@@ -1,6 +1,14 @@
 (() => {
   const REMOTE_CATALOG = "https://raw.githubusercontent.com/cq61tech/EmojiHub/main/ui/catalog.json";
 
+  const ICONS = {
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    terminal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    keyboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>'
+  };
+
   const I18N = {
     en: {
       previewBanner: "Browser preview mode. Launch from Action in Magisk, KernelSU, or APatch.",
@@ -37,9 +45,9 @@
       dockClassic: "Classic Blur",
       maintTitle: "Maintenance",
       gmsTitle: "Block GMS Font Updates",
-      gmsSub: "Prevents Play Services overrides in /data/fonts",
+      gmsSub: "Prevents Play Services overrides in /data/fonts & opentype",
       cacheTitle: "Clear Emoji Caches",
-      cacheSub: "Gboard, Facebook/Messenger, and /data/fonts",
+      cacheSub: "Gboard, Facebook/Messenger, GMS opentype & /data/fonts",
       cleanBtn: "Clean",
       revertTitle: "Revert to System Stock",
       revertSub: "Removes overlay and restores ROM emojis",
@@ -78,11 +86,30 @@
       toastMethodSet: "Method selected. Apply any pack to stage it.",
       toastReapplying: "Re-applying active pack...",
       toastRebooting: "Rebooting...",
+      warnKicker: "IMPORTANT — READ FIRST",
+      warnTitle: "Emojis didn't change after reboot?",
+      warnIntro: "KernelSU and SuSFS strip module mounts from normal apps by default. If you still see stock Google emojis (or they only show up in Gboard), fix these:",
+      warnKsuTitle: "KernelSU: Unmount modules",
+      warnKsuDesc: "Open KSU Settings and turn OFF <code>Unmount modules by default</code>, then reboot. Only keep unmount ON manually for banking or root-checking apps.",
+      warnSusTitle: "SuSFS (susfs4ksu)",
+      warnSusBadge: "Detected: auto_try_umount=1",
+      warnSusDesc: "Set <code>auto_try_umount=0</code> in <code>/data/adb/susfs4ksu/config.sh</code> (or SuSFS WebUI) and reboot. When set to 1, it unmounts the font for every non-root app.",
+      warnMetaTitle: "OverlayFS metamodule",
+      warnMetaDesc: "On newer KernelSU versions, install <code>meta-overlayfs</code> or <code>meta-overlayfsx</code>. EmojiHub auto-syncs the metamodule image and falls back to bind-mount if none is installed.",
+      warnGmsTitle: "Gboard / GMS EmojiCompat",
+      warnGmsDesc: "If Gboard still shows Google emojis, turn ON <code>Block GMS Font Updates</code> and tap <code>Clear Emoji Caches</code> in Settings to wipe <code>Noto_COLR_Emoji_Compat</code>.",
+      applyModalSub: "IMPORTANT NOTICE",
+      applyModalTitle: "Please read the warning on Home",
+      applyModalBody: "{name} is staged and ready for reboot.",
+      applyModalHint: "Using KernelSU or SuSFS? Check the warning card on the Home screen before rebooting — unmount rules can hide the new emoji font in normal apps.",
+      applyModalReadBtn: "Read Warning on Home",
+      applyModalRebootBtn: "Reboot Now",
+      applyModalCloseBtn: "Close",
       methods: {
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Replaces NotoColorEmoji.ttf directly for Android 15–17 font_fallback.xml and clears /data/fonts overrides, with automatic bind-mount fallback if no KernelSU metamodule is installed.",
+          body: "Replaces NotoColorEmoji.ttf directly for Android 15–17 font_fallback.xml, clears GMS/Gboard caches, syncs metamodule images, and uses a bind-mount fallback if no metamodule is installed.",
           note: "Default choice for AOSP and Pixel ROMs on Android 15+."
         },
         spoof: {
@@ -140,9 +167,9 @@
       dockClassic: "Klasik Blur",
       maintTitle: "Bakım",
       gmsTitle: "GMS Font Güncellemelerini Engelle",
-      gmsSub: "Play Hizmetlerinin /data/fonts üzerinden yazmasını durdurur",
+      gmsSub: "Play Hizmetlerinin /data/fonts ve opentype üzerine yazmasını durdurur",
       cacheTitle: "Emoji Önbelleklerini Temizle",
-      cacheSub: "Gboard, Facebook/Messenger ve /data/fonts",
+      cacheSub: "Gboard, Facebook/Messenger, GMS opentype ve /data/fonts",
       cleanBtn: "Temizle",
       revertTitle: "Sistem Stok Emojilerine Dön",
       revertSub: "Aktif yamayı siler ve ROM varsayılanına döner",
@@ -181,11 +208,30 @@
       toastMethodSet: "Metot seçildi. Uygulamak için bir paket seç.",
       toastReapplying: "Aktif paket yeni metotla uygulanıyor...",
       toastRebooting: "Yeniden başlatılıyor...",
+      warnKicker: "ÖNEMLİ — MUTLAKA OKU",
+      warnTitle: "Yeniden başlatınca emojiler değişmedi mi?",
+      warnIntro: "KernelSU ve SuSFS varsayılan olarak modül mount'larını normal uygulamalardan söker. Emojiler stok kalıyorsa (veya sadece klavyede değişiyorsa) şunları yap:",
+      warnKsuTitle: "KernelSU: Modülleri ayırma",
+      warnKsuDesc: "KSU Ayarlar'dan <code>Varsayılan olarak modülleri ayır</code> ayarını KAPAT ve yeniden başlat. Modül ayırmayı sadece banka / root kontrolü yapan uygulamalarda özel profilden açık bırak.",
+      warnSusTitle: "SuSFS (susfs4ksu)",
+      warnSusBadge: "Açık tespit edildi: auto_try_umount=1",
+      warnSusDesc: "<code>/data/adb/susfs4ksu/config.sh</code> (veya SuSFS arayüzü) içinden <code>auto_try_umount=0</code> yapıp yeniden başlat. 1 kalırsa tüm normal uygulamalardan fontu geri ayırır.",
+      warnMetaTitle: "OverlayFS metamodülü",
+      warnMetaDesc: "Güncel KernelSU sürümlerinde <code>meta-overlayfs</code> veya <code>meta-overlayfsx</code> kurulu olsun. EmojiHub imajı otomatik eşitler; kurulu değilse bind-mount yedeğini kullanır.",
+      warnGmsTitle: "Gboard / GMS EmojiCompat",
+      warnGmsDesc: "Gboard hâlâ Google emojisi gösteriyorsa Ayarlar'dan <code>GMS Font Güncellemelerini Engelle</code> aç ve <code>Emoji Önbelleklerini Temizle</code> butonuna bas (<code>Noto_COLR_Emoji_Compat</code> silinir).",
+      applyModalSub: "ÖNEMLİ UYARI",
+      applyModalTitle: "Ana ekrandaki uyarıyı mutlaka oku",
+      applyModalBody: "{name} yeniden başlatma için hazırlandı.",
+      applyModalHint: "KernelSU veya SuSFS kullanıyorsan yeniden başlatmadan önce Ana Sayfa'daki uyarı kartına göz at — modül ayırma ayarları açıkken normal uygulamalar stok emojide kalır.",
+      applyModalReadBtn: "Ana Ekrandaki Uyarıyı Oku",
+      applyModalRebootBtn: "Yeniden Başlat",
+      applyModalCloseBtn: "Kapat",
       methods: {
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Android 15–17 font_fallback.xml için NotoColorEmoji.ttf üzerine yazar, /data/fonts çakışmalarını temizler ve KernelSU metamodülü yoksa otomatik bind-mount ile bağlar.",
+          body: "Android 15–17 font_fallback.xml için NotoColorEmoji.ttf üzerine yazar, GMS/Gboard önbelleğini temizler, metamodül imajını eşitler ve metamodül yoksa otomatik bind-mount ile bağlar.",
           note: "Android 15+ AOSP / Pixel ROM'lar için varsayılan seçenek."
         },
         spoof: {
@@ -243,9 +289,9 @@
       dockClassic: "Classic Blur",
       maintTitle: "Обслуживание",
       gmsTitle: "Блокировка шрифтов GMS",
-      gmsSub: "Запрещает сброс эмодзи через /data/fonts",
+      gmsSub: "Запрещает сброс эмодзи через /data/fonts и opentype",
       cacheTitle: "Очистить кэш эмодзи",
-      cacheSub: "Gboard, Facebook/Messenger и /data/fonts",
+      cacheSub: "Gboard, Facebook/Messenger, GMS opentype и /data/fonts",
       cleanBtn: "Очистить",
       revertTitle: "Вернуть стоковые эмодзи",
       revertSub: "Удаляет оверлей и возвращает шрифт прошивки",
@@ -284,11 +330,30 @@
       toastMethodSet: "Метод выбран. Примените любой пакет.",
       toastReapplying: "Повторное применение пакета...",
       toastRebooting: "Перезагрузка...",
+      warnKicker: "ВАЖНО — ПРОЧИТАЙТЕ",
+      warnTitle: "Эмодзи не изменились после перезагрузки?",
+      warnIntro: "KernelSU и SuSFS по умолчанию скрывают монтирования от обычных приложений. Если остались стоковые эмодзи (или они сменились только в Gboard), проверьте:",
+      warnKsuTitle: "KernelSU: размонтирование модулей",
+      warnKsuDesc: "В настройках KSU отключите <code>Unmount modules by default</code> и перезагрузитесь. Оставьте размонтирование вручную только для банков и приложений с проверкой root.",
+      warnSusTitle: "SuSFS (susfs4ksu)",
+      warnSusBadge: "Включено: auto_try_umount=1",
+      warnSusDesc: "Поставьте <code>auto_try_umount=0</code> в <code>/data/adb/susfs4ksu/config.sh</code> (или в SuSFS WebUI) и перезагрузитесь — иначе шрифт отключается для всех обычных приложений.",
+      warnMetaTitle: "Метамодуль OverlayFS",
+      warnMetaDesc: "В новых версиях KernelSU установите <code>meta-overlayfs</code> или <code>meta-overlayfsx</code>. EmojiHub сам синхронизирует образ метамодуля и использует bind-mount при его отсутствии.",
+      warnGmsTitle: "Gboard / GMS EmojiCompat",
+      warnGmsDesc: "Если Gboard всё ещё показывает эмодзи Google, включите <code>Блокировка шрифтов GMS</code> и нажмите <code>Очистить кэш эмодзи</code> в Настройках.",
+      applyModalSub: "ВАЖНОЕ ПРЕДУПРЕЖДЕНИЕ",
+      applyModalTitle: "Прочитайте предупреждение на Главной",
+      applyModalBody: "{name} подготовлен к перезагрузке.",
+      applyModalHint: "Используете KernelSU или SuSFS? Перед перезагрузкой откройте предупреждение на Главной — иначе правила umount скроют новый шрифт в приложениях.",
+      applyModalReadBtn: "Открыть предупреждение",
+      applyModalRebootBtn: "Перезагрузить",
+      applyModalCloseBtn: "Закрыть",
       methods: {
         hybrid: {
           name: "Hybrid Fallback",
           short: "Android 15–17 (SDK 35–37)",
-          body: "Заменяет NotoColorEmoji.ttf для font_fallback.xml, очищает /data/fonts и использует bind-mount при отсутствии метамодуля KernelSU.",
+          body: "Заменяет NotoColorEmoji.ttf для font_fallback.xml, очищает кэш GMS/Gboard, синхронизирует метамодуль и использует bind-mount при его отсутствии.",
           note: "Оптимальный выбор для AOSP / Pixel на Android 15+."
         },
         spoof: {
@@ -334,6 +399,7 @@
       pending_reboot: false,
       safe_mode: false,
       mounted: false,
+      susfs_umount: false,
       has_font_fallback: true,
       oem_fonts: [],
       installed_packs: []
@@ -343,6 +409,7 @@
     activeTab: "catalog",
     pendingMethodId: null,
     busyPackId: null,
+    lastAppliedPackName: "",
     dl: {
       active: false,
       packId: null,
@@ -415,6 +482,159 @@
     const quoted = args.map(shQuote).join(" ");
     const cmd = `B=/data/adb/modules/EmojiHub/bin/emojihub.sh; [ -f "$B" ] || B=/data/adb/modules_update/EmojiHub/bin/emojihub.sh; sh "$B" ${quoted}`;
     return await ksuExec(cmd);
+  }
+
+  function ensureWarnUI() {
+    if (!document.getElementById("homeWarnCard")) {
+      const homePage = document.querySelector('.page[data-page="home"]');
+      if (homePage) {
+        const card = document.createElement("section");
+        card.id = "homeWarnCard";
+        card.className = "eh-warn-card";
+        const firstCard = homePage.querySelector(".card");
+        if (firstCard && firstCard.nextSibling) {
+          homePage.insertBefore(card, firstCard.nextSibling);
+        } else {
+          homePage.appendChild(card);
+        }
+      }
+    }
+
+    if (!document.getElementById("applyWarnModal")) {
+      const modal = document.createElement("div");
+      modal.id = "applyWarnModal";
+      modal.className = "eh-warn-modal";
+      modal.innerHTML = `
+        <div class="eh-warn-sheet" role="dialog" aria-modal="true">
+          <div class="eh-warn-sheet-top">
+            <div class="eh-warn-sheet-badge">${ICONS.alert}</div>
+            <div>
+              <div class="eh-warn-sheet-sub" id="applyWarnSub"></div>
+              <div class="eh-warn-sheet-title" id="applyWarnTitle"></div>
+            </div>
+          </div>
+          <p class="eh-warn-sheet-body" id="applyWarnBody"></p>
+          <div class="eh-warn-sheet-hint" id="applyWarnHint"></div>
+          <div class="eh-warn-sheet-actions">
+            <button type="button" class="btn btn-warn" id="applyWarnReadBtn"></button>
+            <div class="eh-warn-sheet-row">
+              <button type="button" class="btn btn-primary" id="applyWarnRebootBtn"></button>
+              <button type="button" class="btn" id="applyWarnCloseBtn"></button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.addEventListener("click", e => {
+        if (e.target === modal) closeApplyWarnModal();
+      });
+      document.getElementById("applyWarnCloseBtn").addEventListener("click", closeApplyWarnModal);
+      document.getElementById("applyWarnReadBtn").addEventListener("click", () => {
+        closeApplyWarnModal();
+        switchPage("home");
+        setTimeout(() => {
+          const card = document.getElementById("homeWarnCard");
+          if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            card.classList.remove("warn-pulse");
+            void card.offsetWidth;
+            card.classList.add("warn-pulse");
+          }
+        }, 120);
+      });
+      document.getElementById("applyWarnRebootBtn").addEventListener("click", async () => {
+        closeApplyWarnModal();
+        if (!state.isRootWebUI) return;
+        showToast(t("toastRebooting"));
+        await runTool(["reboot"]);
+      });
+    }
+  }
+
+  function renderHomeWarning() {
+    ensureWarnUI();
+    const card = document.getElementById("homeWarnCard");
+    if (!card) return;
+    const susfsHot = Boolean(state.status.susfs_umount);
+
+    card.innerHTML = `
+      <div class="eh-warn-head">
+        <div class="eh-warn-icon">${ICONS.alert}</div>
+        <div class="eh-warn-head-text">
+          <span class="eh-warn-kicker">${t("warnKicker")}</span>
+          <span class="eh-warn-title">${t("warnTitle")}</span>
+        </div>
+      </div>
+      <p class="eh-warn-intro">${t("warnIntro")}</p>
+      <div class="eh-warn-list">
+        <div class="eh-warn-row">
+          <div class="eh-warn-row-ico">${ICONS.shield}</div>
+          <div class="eh-warn-row-body">
+            <div class="eh-warn-row-top">
+              <span class="eh-warn-row-title">${t("warnKsuTitle")}</span>
+            </div>
+            <div class="eh-warn-row-desc">${t("warnKsuDesc")}</div>
+          </div>
+        </div>
+        <div class="eh-warn-row ${susfsHot ? "is-alert" : ""}">
+          <div class="eh-warn-row-ico">${ICONS.terminal}</div>
+          <div class="eh-warn-row-body">
+            <div class="eh-warn-row-top">
+              <span class="eh-warn-row-title">${t("warnSusTitle")}</span>
+              ${susfsHot ? `<span class="eh-warn-pill-red">${t("warnSusBadge")}</span>` : ""}
+            </div>
+            <div class="eh-warn-row-desc">${t("warnSusDesc")}</div>
+          </div>
+        </div>
+        <div class="eh-warn-row">
+          <div class="eh-warn-row-ico">${ICONS.layers}</div>
+          <div class="eh-warn-row-body">
+            <div class="eh-warn-row-top">
+              <span class="eh-warn-row-title">${t("warnMetaTitle")}</span>
+            </div>
+            <div class="eh-warn-row-desc">${t("warnMetaDesc")}</div>
+          </div>
+        </div>
+        <div class="eh-warn-row">
+          <div class="eh-warn-row-ico">${ICONS.keyboard}</div>
+          <div class="eh-warn-row-body">
+            <div class="eh-warn-row-top">
+              <span class="eh-warn-row-title">${t("warnGmsTitle")}</span>
+            </div>
+            <div class="eh-warn-row-desc">${t("warnGmsDesc")}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    updateApplyWarnTexts();
+  }
+
+  function updateApplyWarnTexts() {
+    const sub = document.getElementById("applyWarnSub");
+    if (!sub) return;
+    sub.textContent = t("applyModalSub");
+    document.getElementById("applyWarnTitle").textContent = t("applyModalTitle");
+    document.getElementById("applyWarnBody").textContent = t("applyModalBody", {
+      name: state.lastAppliedPackName || state.status.active_pack_name || "Emoji pack"
+    });
+    document.getElementById("applyWarnHint").textContent = t("applyModalHint");
+    document.getElementById("applyWarnReadBtn").textContent = t("applyModalReadBtn");
+    document.getElementById("applyWarnRebootBtn").textContent = t("applyModalRebootBtn");
+    document.getElementById("applyWarnCloseBtn").textContent = t("applyModalCloseBtn");
+  }
+
+  function openApplyWarnModal(packName) {
+    ensureWarnUI();
+    state.lastAppliedPackName = packName;
+    updateApplyWarnTexts();
+    document.getElementById("applyWarnModal").classList.add("open");
+  }
+
+  function closeApplyWarnModal() {
+    const modal = document.getElementById("applyWarnModal");
+    if (modal) modal.classList.remove("open");
   }
 
   function applyStaticTranslations() {
@@ -656,10 +876,11 @@
 
     if (state.status.active_pack && state.status.active_pack !== "stock") {
       showToast(t("toastReapplying"));
-      const res = await runTool(["apply", state.status.active_pack, methodId, state.status.active_pack_name]);
-      if (res.errno === 0) {
-        showToast(res.stdout.replace(/^OK:/, "").trim());
+      const packName = state.status.active_pack_name;
+      const res = await runTool(["apply", state.status.active_pack, methodId, packName]);
+      if (res.errno === 0 && res.stdout.startsWith("OK:")) {
         await refreshStatus();
+        openApplyWarnModal(packName);
       } else {
         showToast(res.stdout.replace(/^ERR:/, "").trim() || "Failed");
       }
@@ -782,8 +1003,12 @@
           const newId = imp.stdout.replace(/^OK:/, "").trim();
           const niceName = file.name.replace(/\.ttf$/i, "");
           const app = await runTool(["apply", newId, state.status.active_method, niceName]);
-          showToast((app.stdout || "Done").replace(/^(OK|ERR):/, "").trim());
           await refreshStatus();
+          if (app.errno === 0 && app.stdout.startsWith("OK:")) {
+            openApplyWarnModal(niceName);
+          } else {
+            showToast((app.stdout || "Failed").replace(/^(OK|ERR):/, "").trim());
+          }
         });
         list.appendChild(card);
       });
@@ -931,15 +1156,29 @@
   }
 
   async function handleApply(pack) {
-    if (!state.isRootWebUI) return;
+    if (!state.isRootWebUI) {
+      openApplyWarnModal(pack.name);
+      return;
+    }
     state.busyPackId = pack.id;
     renderPacks();
+    let ok = false;
+    let errText = "";
     try {
       const res = await runTool(["apply", pack.id, state.status.active_method, pack.name]);
-      showToast((res.stdout || "Done").replace(/^(OK|ERR):/, "").trim());
+      if (res.errno === 0 && res.stdout.startsWith("OK:")) {
+        ok = true;
+      } else {
+        errText = (res.stdout || "Failed").replace(/^(OK|ERR):/, "").trim();
+      }
     } finally {
       state.busyPackId = null;
       await refreshStatus();
+    }
+    if (ok) {
+      openApplyWarnModal(pack.name);
+    } else if (errText) {
+      showToast(errText);
     }
   }
 
@@ -953,6 +1192,7 @@
   function renderAll() {
     applyStaticTranslations();
     renderHeader();
+    renderHomeWarning();
     renderMethods();
     renderPacks();
   }

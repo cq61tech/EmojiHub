@@ -155,6 +155,34 @@ fix_perms() {
   fi
 }
 
+sync_metamodule() {
+  for mdir in /data/adb/metamodule/mnt /data/adb/modules/meta-overlayfsx/mnt /data/adb/modules/meta-overlayfs/mnt; do
+    if [ -d "$mdir" ] && { [ -d "$mdir/EmojiHub" ] || grep -q " $mdir " /proc/mounts 2>/dev/null; }; then
+      mkdir -p "$mdir/EmojiHub"
+      rm -rf "$mdir/EmojiHub/system"
+      if [ -d "$MODDIR/system" ]; then
+        cp -a "$MODDIR/system" "$mdir/EmojiHub/system" 2>/dev/null
+        chown -R 0:0 "$mdir/EmojiHub/system" 2>/dev/null
+        find "$mdir/EmojiHub/system" -type d -exec chmod 0755 {} \; 2>/dev/null
+        find "$mdir/EmojiHub/system" -type f -exec chmod 0644 {} \; 2>/dev/null
+        if command -v chcon >/dev/null 2>&1; then
+          chcon -R u:object_r:system_file:s0 "$mdir/EmojiHub/system" 2>/dev/null
+        fi
+      fi
+      break
+    fi
+  done
+}
+
+clean_gms_emoji_cache() {
+  rm -rf /data/fonts/files/* \
+         /data/fonts/config/config.xml \
+         /data/data/com.google.android.gms/files/fonts/opentype/*Emoji* \
+         /data/data/com.google.android.gms/files/fonts/opentype/*emoji* \
+         /data/data/com.google.android.inputmethod.latin/cache/emoji* \
+         /data/data/com.google.android.inputmethod.latin/files/emoji* 2>/dev/null
+}
+
 cmd_status() {
   load_cfg
   API=$(getprop ro.build.version.sdk)
@@ -165,6 +193,11 @@ cmd_status() {
   REC=$(detect_recommended_method)
   HAS_FB="false"
   [ -f /system/etc/font_fallback.xml ] && HAS_FB="true"
+
+  SUSFS_UMOUNT="false"
+  if [ -f /data/adb/susfs4ksu/config.sh ] && grep -q '^auto_try_umount=1' /data/adb/susfs4ksu/config.sh 2>/dev/null; then
+    SUSFS_UMOUNT="true"
+  fi
 
   MOUNTED="false"
   if [ "$ACTIVE_PACK" != "stock" ] && [ -f "$MODDIR/system/fonts/NotoColorEmoji.ttf" ] && [ -f /system/fonts/NotoColorEmoji.ttf ]; then
@@ -188,7 +221,7 @@ cmd_status() {
     LOCAL_JSON="$LOCAL_JSON{\"id\":\"$(json_escape "$bn")\",\"size\":${sz:-0}}"
   done
 
-  printf '{"sdk":%s,"android":"%s","device":"%s %s","root":"%s","recommended":"%s","active_pack":"%s","active_pack_name":"%s","active_method":"%s","gms_block":%s,"pending_reboot":%s,"safe_mode":%s,"mounted":%s,"has_font_fallback":%s,"oem_fonts":[%s],"installed_packs":[%s]}\n' \
+  printf '{"sdk":%s,"android":"%s","device":"%s %s","root":"%s","recommended":"%s","active_pack":"%s","active_pack_name":"%s","active_method":"%s","gms_block":%s,"pending_reboot":%s,"safe_mode":%s,"mounted":%s,"susfs_umount":%s,"has_font_fallback":%s,"oem_fonts":[%s],"installed_packs":[%s]}\n' \
     "${API:-0}" \
     "$(json_escape "$REL")" \
     "$(json_escape "$BRAND")" \
@@ -202,6 +235,7 @@ cmd_status() {
     "$([ "$PENDING_REBOOT" = "1" ] && echo true || echo false)" \
     "$([ "$SAFE_MODE" = "1" ] && echo true || echo false)" \
     "$MOUNTED" \
+    "$SUSFS_UMOUNT" \
     "$HAS_FB" \
     "$OEM_JSON" \
     "$LOCAL_JSON"
@@ -229,7 +263,7 @@ cmd_apply() {
   case "$METHOD" in
     hybrid)
       cp "$TTF" "$MODDIR/system/fonts/NotoColorEmoji.ttf"
-      rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
+      clean_gms_emoji_cache
       ;;
     spoof)
       cp "$TTF" "$MODDIR/system/fonts/NotoColorEmoji.ttf"
@@ -248,7 +282,7 @@ cmd_apply() {
       cp "$TTF" "$MODDIR/system/fonts/EmojiHub.ttf"
       patch_xml_prepend /system/etc/font_fallback.xml "$MODDIR/system/etc/font_fallback.xml"
       patch_xml_prepend /system/etc/fonts.xml "$MODDIR/system/etc/fonts.xml"
-      rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
+      clean_gms_emoji_cache
       ;;
     oem_deep)
       cp "$TTF" "$MODDIR/system/fonts/NotoColorEmoji.ttf"
@@ -265,7 +299,7 @@ cmd_apply() {
       GMS_BLOCK="1"
       pm disable com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider >/dev/null 2>&1
       pm disable com.google.android.gms/com.google.android.gms.fonts.update.UpdateSchedulerService >/dev/null 2>&1
-      rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
+      clean_gms_emoji_cache
       ;;
     *)
       echo "ERR:Unknown method $METHOD"
@@ -274,6 +308,7 @@ cmd_apply() {
   esac
 
   fix_perms
+  sync_metamodule
   ACTIVE_PACK="$PACK_ID"
   ACTIVE_PACK_NAME="$PACK_NAME"
   ACTIVE_METHOD="$METHOD"
@@ -285,7 +320,9 @@ cmd_apply() {
 
 cmd_revert() {
   load_cfg
-  rm -rf "$MODDIR/system" /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
+  rm -rf "$MODDIR/system" 2>/dev/null
+  sync_metamodule
+  clean_gms_emoji_cache
   ACTIVE_PACK="stock"
   ACTIVE_PACK_NAME="System Stock"
   PENDING_REBOOT="1"
@@ -308,7 +345,7 @@ cmd_toggle_gms() {
     GMS_BLOCK="1"
     pm disable com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider >/dev/null 2>&1
     pm disable com.google.android.gms/com.google.android.gms.fonts.update.UpdateSchedulerService >/dev/null 2>&1
-    rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
+    clean_gms_emoji_cache
   else
     GMS_BLOCK="0"
     pm enable com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider >/dev/null 2>&1
@@ -319,11 +356,9 @@ cmd_toggle_gms() {
 }
 
 cmd_clear_cache() {
-  rm -rf /data/data/com.google.android.inputmethod.latin/cache/emoji* 2>/dev/null
-  rm -rf /data/data/com.google.android.inputmethod.latin/files/emoji* 2>/dev/null
+  clean_gms_emoji_cache
   rm -rf /data/data/com.facebook.katana/app_ras_blobs/FacebookEmoji.ttf 2>/dev/null
   rm -rf /data/data/com.facebook.orca/app_ras_blobs/FacebookEmoji.ttf 2>/dev/null
-  rm -rf /data/fonts/files/* /data/fonts/config/config.xml 2>/dev/null
   am force-stop com.google.android.inputmethod.latin >/dev/null 2>&1
   echo "OK:Cleared Gboard, Meta, and GMS font caches."
 }
@@ -377,7 +412,6 @@ cmd_download_start() {
     fi
     rm -f "$DL_PID"
 
-    # If user cancelled while running, do not overwrite idle state
     DL_STATUS=""
     [ -f "$DL_STATE" ] && . "$DL_STATE" 2>/dev/null
     [ "$DL_STATUS" = "idle" ] && rm -f "$TMP" "$DL_HDR" && exit 0

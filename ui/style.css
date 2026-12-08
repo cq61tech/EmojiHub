@@ -853,6 +853,7 @@ body.dock-classic .dock.dragging .dock-lens {
   100% { transform: translateX(280%); }
 }
 
+
 /* Home Warning Card & Apply Notice Modal */
 .eh-warn-card {
   position: relative;
